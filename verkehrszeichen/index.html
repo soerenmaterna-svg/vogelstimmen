@@ -87,7 +87,8 @@ section{padding:28px 0}
 .fb{margin-top:18px;border-radius:14px;padding:18px;border-left:6px solid}
 .fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--badbg);border-color:var(--bad)}
 .fb .res{font:700 26px "Barlow Condensed",sans-serif}
-.fbs{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:start;margin:12px 0}
+.more summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--blue);list-style:none}.more summary::-webkit-details-marker{display:none}.more summary::after{content:" ▾";margin-left:4px}.more[open] summary::after{content:" ▴";font-size:16px}.more[open] summary{font-size:0}.more[open] summary::before{content:"weniger";font-size:16px}
+.fbs{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;align-items:start;margin:12px 0}
 h4{margin:.9em 0 .2em;font-size:15px;color:var(--mut)}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}.prog i{display:block;height:100%;background:var(--red)}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
@@ -476,7 +477,7 @@ function feedback(q,r){
   if(!r.ok){if(q.type==='mc')right=`Richtig wäre: <b>${s.t}</b>`;else if(q.type==='find')right=`Richtig ist das grün markierte Zeichen.`;else right=`Richtig wäre: <b>${q.ans?'Ja':'Nein'}</b>`}
   return `<div class="fb ${r.ok?'ok':'bad'}" id="fb"><div class="res">${r.ok?'Richtig!':'Leider falsch.'}</div>${right?`<p>${right}</p>`:''}${q.why?`<p>${q.why}</p>`:''}
   <div class="fbs"><div>${svg(s)}</div><div><b>${num(s)} · ${s.t}</b><p>${s.m}</p></div></div>
-  <h4>Erklärung</h4><p>${s.e}</p><h4>Beispiel</h4><p>${s.b}</p>
+  <details class="more"><summary>mehr</summary><h4>Erklärung</h4><p>${s.e}</p><h4>Beispiel</h4><p>${s.b}</p></details>
   <div class="actions"><button class="pri" data-act="next" id="nextb">${Q.i+1<Q.list.length?'Weiter':'Ergebnis anzeigen'} ↵</button></div></div>`;
 }
 function answer(v){
@@ -502,7 +503,7 @@ function finish(){
 }
 function wrongList(){const w=Q.list.map((q,i)=>[q,Q.res[i]]).filter(([q,r])=>!(r&&r.ok));
   if(!w.length)return '<p>Keine Fehler – stark!</p>';
-  return `<div class="grid">${w.map(([q])=>`<div class="card"><div class="fbs"><div>${svg(q.s)}</div><div><b>${num(q.s)} · ${q.s.t}</b><p class="small">Frage: ${q.prompt}${q.type==='yn'?` – richtig: <b>${q.ans?'Ja':'Nein'}</b>`:''}</p><p>${q.s.m}</p>${q.why?`<p class="small">${q.why}</p>`:''}<p class="small muted">${q.s.e}</p><p class="small"><b>Beispiel:</b> ${q.s.b}</p></div></div></div>`).join('')}</div>`}
+  return `<div class="grid">${w.map(([q])=>`<div class="card"><div class="fbs"><div>${svg(q.s)}</div><div><b>${num(q.s)} · ${q.s.t}</b><p class="small">Frage: ${q.prompt}${q.type==='yn'?` – richtig: <b>${q.ans?'Ja':'Nein'}</b>`:''}</p><p>${q.s.m}</p>${q.why?`<p class="small">${q.why}</p>`:''}<details class="more"><summary>mehr</summary><p class="small">${q.s.e}</p><p class="small"><b>Beispiel:</b> ${q.s.b}</p></details></div></div></div>`).join('')}</div>`}
 function quizResult(){
   const n=Q.list.length,ok=Q.res.filter(r=>r&&r.ok).length,pc=Math.round(ok/n*100);
   return `<div class="band"><div class="wrap"><h1>${pc===100?'Perfekt!':pc>=80?'Sehr gut!':pc>=50?'Gut gemacht – weiter üben!':'Dranbleiben!'}</h1><div class="kpis"><div class="kpi"><b>${ok} / ${n}</b><span>richtig</span></div><div class="kpi"><b>${pc} %</b><span>Quote</span></div><div class="kpi"><b>${mastery(me())} %</b><span>Lernstand gesamt</span></div></div>
