@@ -16,9 +16,17 @@ assert 'googleapis' not in h
 # Online-Rangliste gibt es nur im Claude-Artefakt; hier Offline-Cache registrieren
 h=h.replace('initOnline();',"initOnline();\nif('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});",1)
 out=here/'strato';out.mkdir(exist_ok=True)
+# Inline-Skripte in eigene Dateien auslagern: viele Webhoster (auch dieser) senden
+# "Content-Security-Policy: script-src 'self'", die Skripte direkt im HTML blockiert.
+js=[]
+def ext(m):
+    js.append(m.group(1)); name=f'app{len(js)}.js'
+    (out/name).write_text(m.group(1),encoding='utf-8'); return f'<script src="{name}"></script>'
+h=re.sub(r'<script>(.*?)</script>',ext,h,flags=re.S)
+assert '<script>' not in h
 (out/'index.html').write_text(h,encoding='utf-8')
-files=['./','index.html','fonts.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']+['fonts/'+f.name for f in sorted((out/'fonts').glob('*.woff2'))]
-ver=hashlib.md5(h.encode()).hexdigest()[:8]
+files=['./','index.html']+[f'app{i+1}.js' for i in range(len(js))]+['fonts.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']+['fonts/'+f.name for f in sorted((out/'fonts').glob('*.woff2'))]
+ver=hashlib.md5((h+''.join(js)).encode()).hexdigest()[:8]
 (out/'sw.js').write_text(f"""// Offline-Cache: die App funktioniert nach dem ersten Aufruf auch ohne Internet
 const C='vz-{ver}',F={files!r};
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))}});

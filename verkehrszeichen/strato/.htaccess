@@ -8,7 +8,7 @@ RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 <IfModule mod_headers.c>
-<FilesMatch "(index\.html|sw\.js)$">
+<FilesMatch "(index\.html|sw\.js|app\d*\.js)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
