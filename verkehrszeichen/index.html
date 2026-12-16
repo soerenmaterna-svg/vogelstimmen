@@ -128,32 +128,49 @@ textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;border
 .hist i.ex{background:var(--red)}
 @media(max-width:760px){nav{order:3;flex-basis:100%;padding-bottom:6px}header .wrap{gap:8px;padding-top:6px}}
 
-@media(max-width:600px){
-body.inquiz nav,body.inquiz .who button,.fb .rw{display:none}body.inquiz header .wrap{flex-wrap:nowrap}
-body.inquiz header .wrap{min-height:50px;padding-top:0}
-body.inquiz .brand{font-size:18px}body.inquiz .brand svg{width:26px;height:26px}
-body.inquiz main{padding-bottom:0}
-.quiz{padding:8px 14px 12px}
-.qtop{font-size:13px;margin-bottom:4px}
-.qsign{width:auto;height:min(27dvh,210px);margin:6px auto;display:flex;justify-content:center}
-.qsign svg{height:100%;width:auto}
-.quiz.answered .qsign{height:min(13dvh,100px);margin:2px auto}
-.qprompt{font-size:18px;margin:4px 0 10px}
-.opts{gap:6px}.opt{padding:6px 12px;min-height:46px;font-size:15px;line-height:1.25}
+@media(max-width:600px),(max-height:640px){
+body.inquiz nav,body.inquiz .who button,.fb .rw{display:none}
+body.inquiz header .wrap{flex-wrap:nowrap;min-height:46px;padding-top:0}
+body.inquiz .brand{font-size:18px}body.inquiz .brand svg{width:24px;height:24px}
+body.inquiz main{padding:0}
+body.inquiz .quiz{height:var(--qh,calc(100dvh - 46px));display:flex;flex-direction:column;overflow-y:auto;padding:6px 12px 8px}
+body.inquiz .quiz>*{flex:none}
+.qtop{font-size:13px;margin-bottom:4px}.qx{min-height:32px;padding:2px 10px}
+.prog{margin-bottom:2px}
+body.inquiz .qsign{flex:1 1 0;min-height:48px;max-height:210px;width:100%;margin:4px 0;display:flex;justify-content:center}
+body.inquiz .qsign svg{height:100%;width:auto;max-width:100%}
+body.inquiz .quiz.answered .qsign{max-height:90px}
+.qprompt{font-size:17px;line-height:1.25;margin:2px 0 8px}
+.opts{gap:6px}.opt{padding:5px 12px;min-height:42px;font-size:15px;line-height:1.2}
 .opt kbd,.hint{display:none}
 .quiz.answered .opt:not(.ok):not(.bad),.quiz.answered .sopt:not(.ok):not(.bad),.quiz.answered .yn{display:none}
-.quiz.answered .qprompt{font-size:16px;margin:2px 0 6px}
-.yn button{min-height:60px}
-.sopts{gap:8px}.sopt{padding:6px}.sopt svg{width:auto;height:min(18dvh,130px)}
-.quiz.answered .sopt svg{height:min(11dvh,80px)}
-.fb{margin-top:8px;padding:10px 14px;border-left-width:5px}
-.fb .res{font-size:20px}
-.fb p{margin:.15em 0 .35em;font-size:15px;line-height:1.4}
-.fb .fbs{grid-template-columns:minmax(0,1fr);margin:4px 0}
+.quiz.answered .qprompt{font-size:15px;margin:0 0 6px}
+.yn button{min-height:54px}
+body.inquiz .sopts{flex:1 1 0;min-height:0;max-height:330px;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px}
+body.inquiz .quiz.answered .sopts{grid-template-rows:minmax(0,1fr);max-height:90px}
+.sopt{padding:4px;min-height:0}body.inquiz .sopt svg{height:100%;width:auto;max-width:100%}
+.fb{margin-top:6px;padding:8px 12px;border-left-width:5px}
+.fb .res{font-size:19px}
+.fb p{margin:.1em 0 .3em;font-size:14.5px;line-height:1.35}
+.fb .fbs{grid-template-columns:minmax(0,1fr);margin:2px 0}
 .fb .fbs>div:first-child{display:none}
-.fb .more summary{min-height:36px}
-.fb .actions{margin-top:6px}.fb .actions button{width:100%}
+.fb .more summary{min-height:34px}
+.fb .actions{margin-top:4px}.fb .actions button{width:100%;min-height:46px}
+.mhide{display:none!important}
+.band{padding:18px 0 20px}
+.band .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.band .kpi{padding:8px 10px}.band .kpi b{font-size:26px}.band .kpi span{font-size:12px}
+.hero{gap:14px}
+body.inquiz .quiz.answered .qsign{min-height:0}
+header .wrap{flex-wrap:wrap;min-height:46px;gap:4px 8px}.brand{font-size:19px}.brand svg{width:26px;height:26px}
+.who button{display:none}.who .av{width:30px;height:30px}
+nav button{min-height:40px;padding:6px 10px}
+.band h1{font-size:30px;margin-bottom:.2em}.band p{margin:.2em 0 .5em}
+.band .actions{margin-top:10px;gap:8px}.band .actions button{flex:1 1 auto;min-height:44px;padding:8px 12px}
+.tdz .fbs{grid-template-columns:56px minmax(0,1fr);margin:4px 0}.tdz h3{font-size:18px;margin:0}.tdz{padding:12px}.tdz .ghost{display:none}.tdz p{margin:0}
+.mshow{display:inline-flex!important}
 }
+@media(max-height:540px){.fb p{font-size:13.5px}.fb .res{font-size:17px}.opt{min-height:38px;font-size:14px}.qprompt{font-size:15px}.fb .actions button{min-height:42px}}
+.mshow{display:none}
 @media (prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .4s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.who .nm{display:none}}
 </style>
@@ -404,6 +421,8 @@ function header(){
   $('#nav').innerHTML=p?NAV.map(([k,l])=>`<button data-go="${k}" class="${view===k||(view==='quiz'&&k===(Q&&Q.exam?'pruefung':Q&&Q.duel?'duell':'ueben'))?'on':''}">${l}</button>`).join(''):'';
   $('#who').innerHTML=p?`<span class="av" style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</span><span class="nm">${esc(p.name)}</span><button data-act="logout">Abmelden</button>`:'';
 }
+function fitQ(){const h=document.querySelector('header').offsetHeight;document.documentElement.style.setProperty('--qh',(window.innerHeight-h)+'px')}
+window.addEventListener('resize',fitQ);
 function render(){
   document.body.classList.toggle('inquiz',view==='quiz'&&!!Q&&!Q.done&&!Q.handover);
   const p=me();
@@ -411,7 +430,7 @@ function render(){
   if(p&&view==='personen')view='start';
   header();
   const f={personen:vPersonen,start:vStart,ueben:vUeben,quiz:vQuiz,pruefung:vPruefung,duell:vDuell,zeichen:vZeichen,auswertung:vAuswertung,vergleich:vVergleich,profil:vProfil}[view]||vStart;
-  app.innerHTML=f(p);
+  app.innerHTML=f(p);fitQ();
   if(view==='zeichen'){const i=$('#ksearch');if(i&&document.activeElement!==i&&katQ)i.focus()}
   if(view==='vergleich')loadBoard();
 }
@@ -448,11 +467,11 @@ function vStart(p){
   return `<div class="band"><div class="wrap hero">
   <div><h1>Hallo ${esc(p.name)}!</h1><p>Klasse ${esc(p.klasse)} · ${mastered(p)} von ${SIGNS.length} Zeichen sicher</p>
   <div class="kpis"><div class="kpi"><b>${mastery(p)} %</b><span>Lernstand</span></div><div class="kpi"><b>${quote(p)} %</b><span>Trefferquote</span></div><div class="kpi"><b>${streakNow(p)}</b><span>Tage in Folge</span></div></div>
-  <p style="margin-top:14px">Tagesziel: ${Math.min(g,p.goal)} von ${p.goal} Fragen</p><div class="bar"><i style="width:${Math.min(100,g/p.goal*100)}%"></i></div>
+  <p style="margin-top:10px">Tagesziel: ${Math.min(g,p.goal)} von ${p.goal} Fragen</p><div class="bar"><i style="width:${Math.min(100,g/p.goal*100)}%"></i></div>
   <div class="actions"><button class="red" data-act="quick">Schnell-Quiz (10 Fragen)</button><button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler" ${Object.values(p.st).some(x=>x.w)?'':'disabled'}>Fehler wiederholen</button></div></div>
-  <div class="card"><h3>Zeichen des Tages</h3><div class="fbs"><div>${svg(sd)}</div><div><b>${num(sd)} · ${sd.t}</b><p>${sd.m}</p><button class="ghost" data-act="detail" data-n="${sd.n}">Mehr dazu</button></div></div></div>
+  <div class="card tdz" data-act="detail" data-n="${sd.n}" role="button" tabindex="0"><h3>Zeichen des Tages</h3><div class="fbs"><div>${svg(sd)}</div><div><b>${num(sd)} · ${sd.t}</b><p>${sd.m}</p><button class="ghost" data-act="detail" data-n="${sd.n}">Mehr dazu</button></div></div></div>
   </div></div>
-  <section><div class="wrap grid g3">
+  <section class="mhide"><div class="wrap grid g3">
    <button class="card" style="text-align:left" data-go="ueben"><h3>Üben</h3><p class="muted">Modus und Kategorie wählen: Bedeutung, Ja/Nein, Situationen, Zeichen finden.</p></button>
    <button class="card" style="text-align:left" data-go="pruefung"><h3>Prüfung simulieren</h3><p class="muted">30 Fragen mit Fehlerpunkten wie in der Theorieprüfung.</p></button>
    <button class="card" style="text-align:left" data-go="duell"><h3>Duell</h3><p class="muted">Tritt am selben Gerät gegen eine andere Person an.</p></button>
@@ -643,7 +662,7 @@ function vVergleich(p){
 }
 function vProfil(p){
   return `<section><div class="wrap"><h2>Profil & Einstellungen</h2><div class="grid g2">
-  <div class="card"><h3>${esc(p.name)}</h3><p>Klasse ${esc(p.klasse)} · seit ${new Date(p.created).toLocaleDateString('de-DE')}${p.pin?' · mit PIN':''}</p><div class="actions"><button class="pri" data-act="editp">Bearbeiten</button></div>
+  <div class="card"><h3>${esc(p.name)}</h3><p>Klasse ${esc(p.klasse)} · seit ${new Date(p.created).toLocaleDateString('de-DE')}${p.pin?' · mit PIN':''}</p><div class="actions"><button class="pri" data-act="editp">Bearbeiten</button><button class="ghost" data-act="logout">Person wechseln</button></div>
   <label for="goal">Tagesziel (Fragen pro Tag)</label><select id="goal">${[10,20,30,50,100].map(n=>`<option ${p.goal===n?'selected':''}>${n}</option>`).join('')}</select></div>
   <div class="card"><h3>Daten sichern & übertragen</h3><p class="small">Kopiere alle Profile als Text und füge sie auf einem anderen Gerät unter „Daten importieren“ ein.</p><div class="actions"><button class="pri" data-act="export">Export kopieren</button><button data-act="import">Daten importieren</button></div></div>
   <div class="card"><h3>Neu anfangen</h3><p class="small">Setzt nur deinen Lernstand zurück. Das Profil bleibt erhalten.</p><div class="actions"><button class="ghost" data-act="resetp">Lernstand zurücksetzen</button><button class="red" data-act="delp">Profil löschen</button></div></div>
