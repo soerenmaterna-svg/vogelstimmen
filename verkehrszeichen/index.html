@@ -167,10 +167,21 @@ nav button{min-height:40px;padding:6px 10px}
 .band h1{font-size:30px;margin-bottom:.2em}.band p{margin:.2em 0 .5em}
 .band .actions{margin-top:10px;gap:8px}.band .actions button{flex:1 1 auto;min-height:44px;padding:8px 12px}
 .tdz .fbs{grid-template-columns:56px minmax(0,1fr);margin:4px 0}.tdz h3{font-size:18px;margin:0}.tdz{padding:12px}.tdz .ghost{display:none}.tdz p{margin:0}
-.mshow{display:inline-flex!important}
+.mshow{display:inline-flex!important}.mshowb{display:block!important}
+.wall{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.wall svg:nth-child(n+6){display:none}
+section{padding:14px 0}h2{font-size:24px}h4{margin:.6em 0 .2em}
+.chip{padding:6px 12px;min-height:40px;font-size:15px}.chips{gap:6px}
+.ptiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}.ptiles .kpi{padding:8px}.ptiles .kpi b{font-size:24px}.ptiles .kpi span{font-size:12px;line-height:1.2;display:block}
+.pbtn{padding:10px}.pbtn .av{width:40px;height:40px}
+section p{font-size:15px}
 }
 @media(max-height:540px){.fb p{font-size:13.5px}.fb .res{font-size:17px}.opt{min-height:38px;font-size:14px}.qprompt{font-size:15px}.fb .actions button{min-height:42px}}
-.mshow{display:none}
+.intro{padding:26px 0 30px}.intro h1{margin:18px 0 4px}
+.wall5{display:flex;gap:12px;max-width:440px}.wall5 svg{flex:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.home .kpis{max-width:640px}.goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:14px;max-width:640px;font-size:15px}
+.home .actions{max-width:640px}.big{font-size:18px;min-height:52px;padding:12px 24px}
+.tdz{display:flex;gap:14px;align-items:center;text-align:left;width:100%;max-width:640px;font-weight:400}.tdzs{width:64px;flex:none}.tdz b{display:block;font-size:18px}
+.mshow{display:none}.mshowb{display:none}
 @media (prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .4s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.who .nm{display:none}}
 </style>
@@ -439,15 +450,13 @@ function render(){
 const WALL=['206','205','306','274','283','350','101','142','215','237','325.1','720','124','267','330.1'];
 function vPersonen(){
   const ps=DB.profiles;
-  return `<div class="band"><div class="wrap hero">
-  <div><h1>Verkehrszeichen sicher erkennen – für die Führerscheinprüfung</h1>
-  <p>${SIGNS.length} Zeichen nach aktueller StVO (inkl. Neuerungen seit 2020) als Quiz mit Ja/Nein-, Auswahl- und Situationsfragen. Nach jeder Antwort gibt es Erklärung und Beispiel. Jede Person hat ihren eigenen Lernstand – mit Auswertung, Rangliste und Duell.</p></div>
-  <div class="wall" aria-hidden="true">${WALL.map(n=>svg(BYN[n])).join('')}</div></div></div>
+  return `<div class="band intro"><div class="wrap">
+  <div class="wall5" aria-hidden="true">${['206','205','306','274','101'].map(n=>svg(BYN[n])).join('')}</div>
+  <h1>Wer lernt heute?</h1>
+  <p>${SIGNS.length} Verkehrszeichen · aktuelle StVO</p></div></div>
   <section><div class="wrap">
-  <h2>Wer lernt?</h2>
-  ${ps.length?`<div class="plist">${ps.map(p=>`<button class="pbtn" data-act="login" data-id="${p.id}"><span class="av" style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</span><span><b>${esc(p.name)}</b>${p.pin?' 🔒':''}<small>Klasse ${esc(p.klasse)} · Lernstand ${mastery(p)} %</small></span></button>`).join('')}</div>`:'<p class="muted">Noch keine Person angelegt. Lege dich als Erstes an – danach können weitere Personen dazukommen.</p>'}
-  <div class="actions"><button class="pri" data-act="newp">+ Neue Person anlegen</button>${ps.length?'<button class="ghost" data-act="import">Daten importieren</button>':''}</div>
-  <p class="small muted">Die Daten werden in diesem Browser gespeichert. Über „Profil → Export“ kannst du sie auf ein anderes Gerät übertragen.</p>
+  ${ps.length?`<div class="plist">${ps.map(p=>`<button class="pbtn" data-act="login" data-id="${p.id}"><span class="av" style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</span><span><b>${esc(p.name)}</b>${p.pin?' 🔒':''}<small>${mastery(p)} % gelernt</small></span></button>`).join('')}</div>`:''}
+  <div class="actions"><button class="${ps.length?'ghost':'red'}" data-act="newp">+ Neue Person</button>${ps.length?'':'<button class="ghost" data-act="import">Daten importieren</button>'}</div>
   </div></section>`;
 }
 function newPForm(p){
@@ -463,22 +472,14 @@ function newPForm(p){
 }
 function vStart(p){
   const sd=SIGNS[(new Date().getDate()*7+new Date().getMonth()*31)%SIGNS.length];
-  const g=p.today.d===day()?p.today.n:0,weak=weakest(p,1)[0];
-  return `<div class="band"><div class="wrap hero">
-  <div><h1>Hallo ${esc(p.name)}!</h1><p>Klasse ${esc(p.klasse)} · ${mastered(p)} von ${SIGNS.length} Zeichen sicher</p>
-  <div class="kpis"><div class="kpi"><b>${mastery(p)} %</b><span>Lernstand</span></div><div class="kpi"><b>${quote(p)} %</b><span>Trefferquote</span></div><div class="kpi"><b>${streakNow(p)}</b><span>Tage in Folge</span></div></div>
-  <p style="margin-top:10px">Tagesziel: ${Math.min(g,p.goal)} von ${p.goal} Fragen</p><div class="bar"><i style="width:${Math.min(100,g/p.goal*100)}%"></i></div>
-  <div class="actions"><button class="red" data-act="quick">Schnell-Quiz (10 Fragen)</button><button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler" ${Object.values(p.st).some(x=>x.w)?'':'disabled'}>Fehler wiederholen</button></div></div>
-  <div class="card tdz" data-act="detail" data-n="${sd.n}" role="button" tabindex="0"><h3>Zeichen des Tages</h3><div class="fbs"><div>${svg(sd)}</div><div><b>${num(sd)} · ${sd.t}</b><p>${sd.m}</p><button class="ghost" data-act="detail" data-n="${sd.n}">Mehr dazu</button></div></div></div>
+  const g=p.today.d===day()?p.today.n:0,hasF=Object.values(p.st).some(x=>x.w);
+  return `<div class="band"><div class="wrap home">
+  <h1>Hallo ${esc(p.name)}!</h1>
+  <div class="kpis"><div class="kpi"><b>${mastery(p)} %</b><span>gelernt</span></div><div class="kpi"><b>${quote(p)} %</b><span>richtig</span></div><div class="kpi"><b>${streakNow(p)}</b><span>Tage in Folge</span></div></div>
+  <div class="goal"><span>Heute ${Math.min(g,p.goal)} / ${p.goal}</span><div class="bar"><i style="width:${Math.min(100,g/p.goal*100)}%"></i></div></div>
+  <div class="actions"><button class="red big" data-act="quick">Quiz starten</button>${hasF?'<button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler">Fehler üben</button>':''}<button class="pri" style="background:rgba(255,255,255,.16)" data-go="pruefung">Prüfung</button></div>
   </div></div>
-  <section class="mhide"><div class="wrap grid g3">
-   <button class="card" style="text-align:left" data-go="ueben"><h3>Üben</h3><p class="muted">Modus und Kategorie wählen: Bedeutung, Ja/Nein, Situationen, Zeichen finden.</p></button>
-   <button class="card" style="text-align:left" data-go="pruefung"><h3>Prüfung simulieren</h3><p class="muted">30 Fragen mit Fehlerpunkten wie in der Theorieprüfung.</p></button>
-   <button class="card" style="text-align:left" data-go="duell"><h3>Duell</h3><p class="muted">Tritt am selben Gerät gegen eine andere Person an.</p></button>
-   <button class="card" style="text-align:left" data-go="zeichen"><h3>Alle Zeichen</h3><p class="muted">Nachschlagen mit Suche, Erklärung und Beispiel.</p></button>
-  </div>
-  ${weak?`<div class="wrap" style="margin-top:20px"><div class="card"><h3>Dein schwierigstes Zeichen</h3><div class="fbs"><div>${svg(weak)}</div><div><b>${num(weak)} · ${weak.t}</b><p>${weak.m}</p><p class="small muted">Merke: ${weak.e}</p></div></div></div></div>`:''}
-  </section>`;
+  <section><div class="wrap"><button class="card tdz" data-act="detail" data-n="${sd.n}"><span class="tdzs">${svg(sd)}</span><span><small class="muted">Zeichen des Tages</small><b>${sd.t}</b></span></button></div></section>`;
 }
 function weakest(p,n){return SIGNS.filter(s=>p.st[s.n]&&p.st[s.n].w).sort((a,b)=>(p.st[b.n].w-p.st[b.n].r*.5)-(p.st[a.n].w-p.st[a.n].r*.5)||box(p,a)-box(p,b)).slice(0,n)}
 const MODES=[['mix','Gemischt'],['mc','Bedeutung wählen'],['yn','Ja / Nein'],['sit','Situationen'],['find','Zeichen finden'],['fehler','Fehlertraining']];
@@ -561,7 +562,7 @@ function vPruefung(p){
   const ex=p.sessions.filter(s=>s.m==='pruefung').slice(-5).reverse();
   return `<section><div class="wrap"><h2>Prüfungssimulation</h2>
   <p>30 Fragen aus allen Kategorien, gemischt aus Bedeutungs-, Ja/Nein-, Situations- und Zeichen-Fragen. Wie in der theoretischen Prüfung gibt es <b>Fehlerpunkte</b>: bestanden mit höchstens <b>10 Fehlerpunkten</b>, aber nicht, wenn zwei 5-Punkte-Fragen falsch sind. Erklärungen siehst du am Ende.</p>
-  <div class="grid g3" style="margin:14px 0">${Object.values(CAT).map(c=>`<div class="kpi"><b>${c.p}</b><span>Fehlerpunkte · ${c.n}</span></div>`).join('')}</div>
+  <div class="grid g3 ptiles" style="margin:14px 0">${Object.values(CAT).map(c=>`<div class="kpi"><b>${c.p}</b><span>Fehlerpunkte · ${c.n}</span></div>`).join('')}</div>
   <div class="actions"><button class="red" data-act="exam">Prüfung starten</button></div>
   <p class="small muted">Angelehnt an die amtliche Prüfung; die echte Prüfung enthält zusätzlich Fragen zu Technik, Gefahrenlehre und Umwelt.</p>
   ${ex.length?`<h3 style="margin-top:24px">Deine letzten Prüfungen</h3><table class="stack"><thead><tr><th>Datum</th><th>Fehlerpunkte</th><th>Ergebnis</th><th>Dauer</th></tr></thead><tbody>${ex.map(s=>`<tr><td>${new Date(s.t).toLocaleDateString('de-DE')}</td><td>${s.fp}</td><td>${s.pass?'✅ bestanden':'❌ nicht bestanden'}</td><td>${Math.round(s.dur/60)} min</td></tr>`).join('')}</tbody></table>`:''}
