@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verkehrszeichen-Trainer</title>
+<meta name="claude:search" content="Lern-App für die Führerscheinprüfung: alle wichtigen deutschen Verkehrszeichen nach aktueller StVO als Quiz mit Ja/Nein-, Auswahl- und Situationsfragen, Erklärung und Beispiel nach jeder Antwort. Mehrere Personen melden sich an, sehen ihre Auswertung, vergleichen sich in Rangliste und Duell und simulieren eine Prüfung. Blau-rotes Verkehrsschild-Design, ähnlich einer Fahrschul-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e141d);--bg2:light-dark(#f1f4f8,#161e2a);--ink:light-dark(#111820,#eef2f7);--mut:light-dark(#566170,#9aa7b8);
+--line:light-dark(#dde3ea,#263142);--blue:#0057a8;--blue2:light-dark(#004587,#0a3c73);--red:#c8102e;--yel:#ffd000;--ok:#178a4c;--bad:#c8102e;
+--okbg:light-dark(#e6f5ec,#0f2a1c);--badbg:light-dark(#fdecee,#341219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:22px}
+p{margin:.3em 0 .8em}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 18px;font-weight:600;background:var(--bg2);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.pri{background:var(--blue);color:#fff}button.red{background:var(--red);color:#fff}button.ghost{background:transparent;border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%}
+label{display:block;font-weight:600;margin:.8em 0 .3em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px "Barlow Condensed",sans-serif;color:#fff;background:none;padding:0;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav button{background:transparent;color:#dce8f6;white-space:nowrap;padding:8px 12px;flex:none}
+nav button.on{background:rgba(255,255,255,.16);color:#fff}
+.who{display:flex;align-items:center;gap:8px;margin-left:auto}
+.who button{background:rgba(255,255,255,.14);color:#fff;padding:6px 12px}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;flex:none}
+main{padding:0 0 60px}
+.band{background:var(--blue);color:#fff;padding:34px 0 40px}
+.band p{color:#dce8f6;max-width:62ch}
+.band2{background:var(--bg2);padding:30px 0}
+section{padding:28px 0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.band .card{color:var(--ink)}.band .card p{color:var(--ink)}button.card{font-weight:400}
+.sg{display:block;width:100%;height:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.wall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.wall svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.pbtn{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:14px;border-radius:14px;width:100%}
+.pbtn .av{width:46px;height:46px;font-size:20px}
+.pbtn small{display:block;color:var(--mut);font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kpi{background:var(--bg2);border-radius:14px;padding:14px 16px}
+.band .kpi{background:rgba(255,255,255,.12);color:#fff}
+.kpi b{display:block;font:700 38px/1 "Barlow Condensed",sans-serif}
+.kpi span{font-size:14px;color:var(--mut)}.band .kpi span{color:#cfe0f3}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.band .bar{background:rgba(255,255,255,.2)}.band .bar i{background:var(--yel)}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.row em{font-style:normal;text-align:right;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;border-radius:999px;font-weight:600}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.quiz{max-width:760px;margin:0 auto;padding:22px 18px}
+.qtop{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:15px;margin-bottom:8px}
+.qsign{width:min(240px,60vw);margin:14px auto}
+.qprompt{font:600 22px/1.3 Barlow,sans-serif;text-align:center;margin:10px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);border:2px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;width:100%}
+.opt kbd{font:600 13px Barlow;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.sopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sopt{background:var(--bg);border:2px solid var(--line);padding:14px;display:grid;place-items:center}
+.sopt svg{width:min(130px,100%)}
+.sopt.ok{border-color:var(--ok);background:var(--okbg)}.sopt.bad{border-color:var(--bad);background:var(--badbg)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{font-size:22px;min-height:64px}
+.yn .y{background:var(--ok);color:#fff}.yn .n{background:var(--bad);color:#fff}
+.fb{margin-top:18px;border-radius:14px;padding:18px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--badbg);border-color:var(--bad)}
+.fb .res{font:700 26px "Barlow Condensed",sans-serif}
+.fbs{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:start;margin:12px 0}
+h4{margin:.9em 0 .2em;font-size:15px;color:var(--mut)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}.prog i{display:block;height:100%;background:var(--red)}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;font-weight:500;font-size:14px;line-height:1.25}
+.tile svg{width:80px;height:80px}
+.tile small{color:var(--mut)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.map div{border-radius:8px;padding:4px;border:3px solid var(--line)}
+.lv0{border-color:var(--line)!important}.lv1{border-color:#e0453a!important}.lv2{border-color:#f0a030!important}.lv3{border-color:#c8c42c!important}.lv4{border-color:#62b04a!important}.lv5{border-color:#178a4c!important}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border-radius:12px;padding:12px;background:var(--bg2);font-size:14px;line-height:1.3;opacity:.45}
+.badge.on{opacity:1;background:light-dark(#fff6cc,#3a3210)}
+.badge b{display:block;font-size:15px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.muted{color:var(--mut)}.small{font-size:14px}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px}
+.dlg{background:var(--bg);color:var(--ink);border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.dlg .x{float:right;background:var(--bg2)}
+.dsign{width:160px;margin:0 auto 10px}
+.pin{letter-spacing:.4em;text-align:center;font-size:22px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) 8em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.cmp .l{display:flex;justify-content:flex-end}.cmp .bar{width:100%}
+.cmp .l .bar i{margin-left:auto}
+.cmp>span{text-align:center;font-weight:600}
+.colors{display:flex;gap:8px;flex-wrap:wrap}.colors button{width:44px;height:44px;border-radius:50%;padding:0}
+.colors button.on{outline:3px solid var(--ink);outline-offset:2px}
+textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;max-width:34px;background:var(--blue);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.hist i.ex{background:var(--red)}
+@media(max-width:760px){nav{order:3;flex-basis:100%;padding-bottom:6px}header .wrap{gap:8px;padding-top:6px}}
+@media (prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .4s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.who .nm{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<button class="brand" data-go="start" aria-label="Startseite"><svg viewBox="0 0 100 100"><path d="M5 9H95L50 91z" fill="#fff" stroke="#c8102e" stroke-width="9" stroke-linejoin="round"/></svg>Verkehrszeichen-Trainer</button>
+<nav id="nav"></nav>
+<div class="who" id="who"></div>
+</div></header>
+<main id="app"><div class="wrap"><p>Lädt …</p></div></main>
+<div id="modal"></div>
+<script>
+{
+/* ---------- Zeichnen der Verkehrszeichen (SVG, 100×100) ---------- */
+const R='#c8102e',B='#0057a8',K='#111',W='#fff',GR='#9a9a9a',Y='#ffd000',GN='#27b04b';
+const FF='font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700"';
+const tx=(x,y,s,t,c=K)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle" ${FF}>${t}</text>`;
+const at=(m,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${m}</g>`;
+const ln=(d,c,w,cap='butt')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+function stripes(n,gap,col,r,fixed){let o='';const q=Math.SQRT1_2;for(let i=0;i<n;i++){const off=(i-(n-1)/2)*gap;const h=fixed||Math.sqrt(Math.max(0,r*r-off*off));const cx=50+off*q,cy=50+off*q;o+=`<line x1="${(cx-h*q).toFixed(1)}" y1="${(cy+h*q).toFixed(1)}" x2="${(cx+h*q).toFixed(1)}" y2="${(cy-h*q).toFixed(1)}" stroke="${col}" stroke-width="2.4"/>`}return o}
+const S={
+excl:c=>`<rect x="40" y="2" width="20" height="64" rx="5" fill="${c}"/><circle cx="50" cy="86" r="11" fill="${c}"/>`,
+cross:c=>`<rect x="40" y="0" width="20" height="100" fill="${c}"/><rect x="6" y="40" width="88" height="20" fill="${c}"/>`,
+prio:c=>`<rect x="39" y="0" width="22" height="100" fill="${c}"/><rect x="10" y="45" width="80" height="10" fill="${c}"/>`,
+curve:c=>ln('M38 100V66C38 38 54 20 82 12',c,16),
+curve2:c=>ln('M30 100V82C30 56 70 60 70 34V0',c,15),
+down:c=>`<path d="M0 46L100 92H0z" fill="${c}"/>`+tx(70,44,24,'10%',c),
+up:c=>`<path d="M0 92L100 46V92z" fill="${c}"/>`+tx(30,44,24,'10%',c),
+bumps:c=>`<path d="M0 96V80C12 50 26 50 38 80C50 50 62 50 74 80C82 62 92 62 100 72V96z" fill="${c}"/>`,
+carR:(c,bg)=>`<path fill="${c}" d="M14 74V52l8-20c2-4 5-6 9-6h38c4 0 7 2 9 6l8 20v22z"/><path fill="${bg}" d="M26 48l6-14h36l6 14z"/><rect x="20" y="56" width="12" height="7" fill="${bg}"/><rect x="68" y="56" width="12" height="7" fill="${bg}"/><rect x="14" y="72" width="17" height="14" rx="3" fill="${c}"/><rect x="69" y="72" width="17" height="14" rx="3" fill="${c}"/>`,
+truckR:(c,bg)=>`<rect x="12" y="4" width="76" height="68" rx="3" fill="${c}"/><rect x="48" y="10" width="4" height="58" fill="${bg}"/><rect x="12" y="74" width="76" height="6" fill="${c}"/><rect x="14" y="78" width="20" height="14" rx="2" fill="${c}"/><rect x="66" y="78" width="20" height="14" rx="2" fill="${c}"/>`,
+car:(c,bg)=>`<path fill="${c}" d="M4 66V54c0-4 3-6 7-7l14-3 10-14c2-2 4-3 7-3h24c3 0 5 1 7 4l9 13 8 2c3 1 6 3 6 7v13z"/><path fill="${bg}" d="M38 44l8-11h10v11zM61 33h9l8 11H61z"/><circle cx="25" cy="68" r="10" fill="${c}" stroke="${bg}" stroke-width="3"/><circle cx="77" cy="68" r="10" fill="${c}" stroke="${bg}" stroke-width="3"/>`,
+truck:(c,bg)=>`<rect x="2" y="20" width="62" height="46" fill="${c}"/><path fill="${c}" d="M67 32h18l12 17v17H67z"/><path fill="${bg}" d="M72 37h11l8 11H72z"/><rect x="2" y="64" width="95" height="5" fill="${c}"/><circle cx="18" cy="72" r="9" fill="${c}" stroke="${bg}" stroke-width="3"/><circle cx="40" cy="72" r="9" fill="${c}" stroke="${bg}" stroke-width="3"/><circle cx="82" cy="72" r="9" fill="${c}" stroke="${bg}" stroke-width="3"/>`,
+bus:(c,bg)=>`<rect x="3" y="22" width="94" height="48" rx="6" fill="${c}"/><path d="M10 30h15v15H10zM29 30h15v15H29zM48 30h15v15H48zM67 30h12v15H67zM83 30h8v28h-8z" fill="${bg}"/><circle cx="24" cy="72" r="9" fill="${c}" stroke="${bg}" stroke-width="3"/><circle cx="76" cy="72" r="9" fill="${c}" stroke="${bg}" stroke-width="3"/>`,
+bike:c=>`<g fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="64" r="17"/><circle cx="78" cy="64" r="17"/><path d="M22 64L38 36H68L48 64ZM48 64L35 28M28 28H43M68 36L78 64M68 36L63 25M56 25H69"/></g>`,
+moto:(c,bg)=>`<circle cx="20" cy="70" r="15" fill="${c}"/><circle cx="20" cy="70" r="5" fill="${bg}"/><circle cx="80" cy="70" r="15" fill="${c}"/><circle cx="80" cy="70" r="5" fill="${bg}"/><path fill="${c}" d="M22 62l14-18h26l10 6 8-2 5 7-11 5-10 10H36z"/><circle cx="50" cy="14" r="9" fill="${c}"/>`+ln('M47 26L38 44M47 28L68 40M38 44L54 52',c,9,'round'),
+ped:c=>`<circle cx="52" cy="11" r="10" fill="${c}"/>`+ln('M50 26L44 56M48 30L33 48M48 30L65 44M44 56L31 90M44 56L59 70L59 92',c,9.5,'round'),
+pair:c=>`<circle cx="36" cy="11" r="10" fill="${c}"/><path d="M36 22L19 64H53z" fill="${c}"/>`+ln('M30 60V94M42 60V94M41 30L64 54',c,7.5,'round')+`<circle cx="73" cy="44" r="7.5" fill="${c}"/>`+ln('M73 52V74M73 74L65 94M73 74L81 94M73 58L64 55',c,7,'round'),
+kids:c=>at(S.ped(c),-6,6,.88)+at(S.ped(c),44,30,.64),
+rider:c=>S.bike(c)+`<circle cx="57" cy="9" r="8" fill="${c}"/>`+ln('M37 28L52 18L64 26M37 28L57 44L48 62',c,6.5,'round'),
+zebra:c=>at(S.ped(c),16,0,.72)+`<path d="M4 98l8-14h12l-8 14zM32 98l5-14h12l-5 14zM61 98l2-14h12l-1 14zM88 98l-3-14h11l4 14z" fill="${c}"/>`,
+deer:c=>`<path fill="${c}" d="M16 60Q26 44 48 44L64 40L70 24L80 20L85 27L78 33L74 46L70 52L62 57L76 76L69 79L56 62L40 62L30 82L22 79L28 61Z"/>`+ln('M73 22L68 7M70 14L61 10M79 21L86 8M83 13L91 12',c,3.5,'round'),
+train:(c,bg)=>`<rect x="14" y="38" width="50" height="28" fill="${c}"/><rect x="60" y="22" width="28" height="44" fill="${c}"/><rect x="66" y="29" width="16" height="12" fill="${bg}"/><rect x="22" y="22" width="11" height="18" fill="${c}"/><rect x="6" y="64" width="88" height="7" fill="${c}"/><circle cx="25" cy="79" r="8" fill="${c}"/><circle cx="46" cy="79" r="8" fill="${c}"/><circle cx="74" cy="78" r="10" fill="${c}"/>`,
+wind:c=>ln('M14 2V100',c,6)+`<path d="M16 12L94 26V48L16 62z" fill="${R}" stroke="${c}" stroke-width="2"/><path d="M42 16.7V57.3L56 54.8V19.2zM70 21.7V52.3L84 49.8V24.2z" fill="#fff"/>`,
+narrow:c=>ln('M18 100V66L36 40V0M82 100V66L64 40V0',c,11),
+narrowR:c=>ln('M24 100V0M82 100V66L58 40V0',c,11),
+work:c=>`<circle cx="38" cy="18" r="10" fill="${c}"/>`+ln('M41 31L58 54L46 90M58 54L72 88M44 37L28 56M51 45L28 56',c,8.5,'round')+ln('M30 54L12 84',c,5)+`<path fill="${c}" d="M3 90l8-12 12 9zM60 94l16-24 22 24z"/>`,
+jam:c=>at(S.carR(c,W),30,0,.4)+at(S.carR(c,W),24,20,.52)+at(S.carR(c,W),18,42,.64),
+onc:c=>`<path fill="${c}" d="M68 0L86 30H75V100H61V30H50z"/><path fill="${c}" d="M32 100L14 70H25V0H39V70H50z"/>`,
+light:c=>`<rect x="29" y="0" width="42" height="100" rx="9" fill="${c}"/><circle cx="50" cy="19" r="11.5" fill="#e3261b"/><circle cx="50" cy="50" r="11.5" fill="#f6b800"/><circle cx="50" cy="81" r="11.5" fill="#1f9d4c"/>`,
+skid:c=>at(S.carR(c,W),27,0,.46)+ln('M36 98C22 84 50 72 38 54M66 98C52 84 80 72 68 54',c,5),
+right:c=>ln('M40 92V62C40 44 50 40 62 40',c,15)+`<path d="M60 18L88 40L60 62z" fill="${c}"/>`,
+hereR:c=>`<path d="M32 92V32H62V48H48V92z" fill="${c}"/><path d="M60 18L88 40L60 62z" fill="${c}"/>`,
+upR:c=>ln('M40 94V30M40 70C40 58 46 52 58 52H62',c,13)+`<path d="M40 4L62 32H18zM60 34L84 52L60 70z" fill="${c}"/>`,
+arrowUp:c=>`<path d="M50 6L78 40H59V94H41V40H22z" fill="${c}"/>`,
+uturn:c=>ln('M68 94V44C68 20 32 20 32 44V60',c,13)+`<path d="M16 56H48L32 84z" fill="${c}"/>`,
+round:c=>{const a=ln('M50 22A28 28 0 0 0 25.8 36',c,10)+`<path d="M18.8 47.5L32.7 40.1L18.9 32.1z" fill="${c}"/>`;return a+`<g transform="rotate(120 50 50)">${a}</g><g transform="rotate(240 50 50)">${a}</g>`},
+mw:c=>`<path d="M8 98L40 48H47L35 98zM92 98L60 48H53L65 98z" fill="${c}"/><path d="M4 28H96V40H4zM14 40h8v16h-8zM78 40h8v16h-8z" fill="${c}"/>`
+};
+/* Rahmen */
+const ring=i=>`<circle cx="50" cy="50" r="44" fill="#fff" stroke="${R}" stroke-width="10"/>`+i;
+const PS=(m,s=.56)=>ring(at(m,50-50*s,50-50*s,s));
+const blue=i=>`<circle cx="50" cy="50" r="48.5" fill="#fff"/><circle cx="50" cy="50" r="46" fill="${B}"/>`+i;
+const MS=(m,s=.6)=>blue(at(m,50-50*s,50-50*s,s));
+const tri=(m,s=.44)=>`<path d="M50 9L94 85H6z" fill="#fff" stroke="${R}" stroke-width="9" stroke-linejoin="round"/>`+at(m,50-50*s,62-50*s,s);
+const sq=i=>`<rect x="3" y="3" width="94" height="94" rx="8" fill="#fff"/><rect x="6" y="6" width="88" height="88" rx="6" fill="${B}"/>`+i;
+const endc=(i,n=5,g=6.5)=>`<circle cx="50" cy="50" r="45" fill="#fff" stroke="#333" stroke-width="1.6"/>`+i+stripes(n,g,'#222',43);
+const zone=(sg,lab,size=22,col=K)=>`<rect x="10" y="2" width="80" height="96" rx="5" fill="#fff" stroke="#444" stroke-width="1.5"/>`+at(sg,18,8,.64)+tx(50,92,size,lab,col);
+const zz=i=>`<rect x="3" y="27" width="94" height="46" rx="3" fill="#fff" stroke="#111" stroke-width="2.5"/>`+i;
+const land=i=>`<rect x="2" y="16" width="96" height="68" rx="5" fill="#fff"/><rect x="4" y="18" width="92" height="64" rx="4" fill="${B}"/>`+i;
+const ortsT=i=>`<rect x="2" y="22" width="96" height="56" rx="4" fill="${Y}" stroke="#111" stroke-width="2"/><rect x="5.5" y="25.5" width="89" height="49" rx="2" fill="none" stroke="#111" stroke-width="1.5"/>`+i;
+const dia=`<path d="M50 2L98 50L50 98L2 50z" fill="#fff" stroke="#666" stroke-width="1.2"/><path d="M50 15L85 50L50 85L15 50z" fill="${Y}"/>`;
+const halt=(c1=B,c2=R,x=true)=>`<circle cx="50" cy="50" r="44" fill="${c1}" stroke="${c2}" stroke-width="10"/>`+ln(x?'M22 22L78 78M78 22L22 78':'M22 22L78 78',c2,10);
+const plank=`<rect x="2" y="41" width="96" height="18" fill="#fff" stroke="${R}" stroke-width="2.5"/><rect x="4" y="43" width="17" height="14" fill="${R}"/><rect x="41.5" y="43" width="17" height="14" fill="${R}"/><rect x="79" y="43" width="17" height="14" fill="${R}"/>`;
+const oct=(r)=>{let p=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;p.push((50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1))}return p.join(' ')};
+const gruen=(extra='',dy=0)=>`<rect x="8" y="24" width="84" height="52" rx="4" fill="#111"/><path d="M20 ${44+dy}H58V${34+dy}L82 ${50+dy}L58 ${66+dy}V${56+dy}H20z" fill="${GN}"/>`+extra;
+const house=`<path d="M10 50L24 36L38 50V76H10z" fill="${W}"/><rect x="20" y="60" width="8" height="16" fill="${B}"/>`;
+const spiel=land(house+at(S.ped(W),34,34,.42)+at(S.ped(W),52,50,.3)+`<circle cx="73" cy="70" r="3.5" fill="${W}"/>`+at(S.car(W,B),64,52,.3));
+
+/* ---------- Daten: Verkehrszeichen nach StVO ---------- */
+const CAT={gefahr:{n:'Gefahrzeichen',c:'#c8102e',p:4},vorfahrt:{n:'Vorfahrt & Vorrang',c:'#d99a00',p:5},gebot:{n:'Gebote',c:'#0057a8',p:3},verbot:{n:'Verbote',c:'#7d1428',p:3},richt:{n:'Richtzeichen',c:'#17805a',p:3},zusatz:{n:'Zusatzzeichen',c:'#5c6470',p:2}};
+const D=[
+['101','gefahr','Gefahrstelle',()=>tri(S.excl(K)),'Warnt vor einer Gefahrstelle, für die es kein eigenes Zeichen gibt.','Gefahrzeichen mahnen zu erhöhter Aufmerksamkeit und angepasster Geschwindigkeit. Ein Zusatzzeichen nennt oft die Art der Gefahr (z. B. Unfallgefahr, Ölspur). Außerorts steht es meist 150–250 m vor der Gefahrstelle, innerorts kurz davor.','Auf der Landstraße siehst du das Zeichen mit dem Zusatz „Ölspur“. Du gehst vom Gas, vergrößerst den Abstand und bremst nicht abrupt.',[['Musst du hier mit einer Gefahr rechnen, die nicht näher dargestellt ist?',1,'Das Ausrufezeichen warnt allgemein – oft erklärt ein Zusatzzeichen die Gefahr.'],['Steht dieses Zeichen außerorts in der Regel direkt an der Gefahrstelle?',0,'Außerorts steht es meist 150–250 m davor, damit du Zeit zum Reagieren hast.']]],
+['102','gefahr','Kreuzung oder Einmündung mit Vorfahrt von rechts',()=>tri(S.cross(K)),'An der nächsten Kreuzung oder Einmündung gilt „rechts vor links“.','Das Zeichen kündigt eine Kreuzung an, an der die Vorfahrt nicht durch Schilder oder Ampeln geregelt ist. Fahrzeuge von rechts haben Vorfahrt. Fahre so heran, dass du rechtzeitig anhalten kannst.','Im Wohngebiet warnt das Zeichen vor einer Kreuzung. Von rechts kommt ein Radfahrer – du lässt ihn zuerst fahren.',[['Hat ein Fahrzeug, das von rechts kommt, an der nächsten Kreuzung Vorfahrt?',1,'Es gilt rechts vor links.'],['Hast du an der nächsten Kreuzung Vorfahrt vor Fahrzeugen von rechts?',0,'Fahrzeuge von rechts haben Vorfahrt.']]],
+['103','gefahr','Kurve (rechts)',()=>tri(S.curve(K)),'Warnt vor einer gefährlichen Rechtskurve.','Bremse vor der Kurve auf eine angemessene Geschwindigkeit ab – nicht erst in der Kurve. Bleib rechts und rechne mit Gegenverkehr, der die Kurve schneidet. Für Linkskurven gibt es das Zeichen spiegelbildlich.','Auf der Landstraße kündigt das Zeichen eine enge Rechtskurve an. Du bremst auf der Geraden von 100 auf 60 km/h ab und fährst gleichmäßig durch die Kurve.',[['Solltest du die Geschwindigkeit schon vor der Kurve verringern?',1,'Starkes Bremsen in der Kurve kann das Fahrzeug instabil machen.'],['Ist Überholen vor einer unübersichtlichen Kurve erlaubt?',0,'Überholen ist nur erlaubt, wenn eine Gefährdung des Gegenverkehrs ausgeschlossen ist – das kannst du vor einer unübersichtlichen Kurve nicht beurteilen.']]],
+['105','gefahr','Doppelkurve (zunächst rechts)',()=>tri(S.curve2(K)),'Warnt vor zwei aufeinanderfolgenden Kurven, die erste geht nach rechts.','Passe die Geschwindigkeit vor der ersten Kurve an die ganze Kurvenfolge an. Fahre gleichmäßig und überhole nicht.','Bergab folgt nach dem Zeichen eine Rechts- und gleich danach eine Linkskurve. Du schaltest zurück und fährst beide Kurven mit gleichbleibendem Tempo.',[['Folgt nach der ersten Rechtskurve gleich eine Linkskurve?',1,'Doppelkurve: zuerst rechts, dann links.']]],
+['108','gefahr','Gefälle',()=>tri(S.down(K),.5),'Warnt vor einem starken Gefälle (hier 10 %).','Schalte rechtzeitig in einen kleineren Gang und nutze die Motorbremse, damit die Bremsen nicht überhitzen. Die Prozentzahl gibt an, wie viele Meter es auf 100 m Strecke bergab geht.','Vor einer langen Passabfahrt schaltest du in den 3. Gang und bremst nur kurz und kräftig, statt dauerhaft auf der Bremse zu stehen.',[['Solltest du hier einen kleineren Gang wählen und die Motorbremse nutzen?',1,'So vermeidest du überhitzte Bremsen (Fading).'],['Bedeutet „10 %“, dass die Straße 10 Grad steil ist?',0,'10 % heißt 10 m Höhenunterschied auf 100 m Strecke – das sind etwa 5,7 Grad.']]],
+['110','gefahr','Steigung',()=>tri(S.up(K),.5),'Warnt vor einer starken Steigung (hier 10 %).','Schalte rechtzeitig zurück, damit der Motor genug Kraft hat. Rechne mit langsamen Fahrzeugen wie Lkw. Beim Anfahren am Berg helfen Handbremse oder Berganfahrhilfe.','An einer steilen Ortsdurchfahrt musst du an der Ampel halten. Du fährst mit der Handbremse an, damit du nicht zurückrollst.',[['Musst du an einer Steigung mit langsamen Lkw rechnen?',1,'Schwere Fahrzeuge werden bergauf deutlich langsamer.']]],
+['112','gefahr','Unebene Fahrbahn',()=>tri(S.bumps(K)),'Warnt vor Bodenwellen, Schlaglöchern oder anderen Unebenheiten.','Fahre langsamer, damit das Fahrzeug nicht aufsetzt oder aus der Spur gerät. Besonders gefährdet sind Zweiräder und beladene Fahrzeuge.','Auf einer Straße mit Frostschäden fährst du statt 50 nur 30 km/h und hältst das Lenkrad mit beiden Händen.',[['Ist hier eine niedrigere Geschwindigkeit sinnvoll?',1,'Unebenheiten können das Fahrzeug aus der Spur bringen.']]],
+['114','gefahr','Schleuder- oder Rutschgefahr',()=>tri(S.skid(K)),'Warnt vor Schleuder- oder Rutschgefahr bei Nässe oder Verschmutzung.','Die Fahrbahn kann durch Nässe, Laub oder Schmutz besonders glatt sein. Steht das Zusatzzeichen „bei Nässe“ darunter, gilt die Warnung nur bei nasser Fahrbahn. Vermeide abruptes Bremsen, Lenken und Beschleunigen.','Bei Regen fährst du über eine Brücke mit diesem Zeichen. Du fährst langsamer und lenkst besonders behutsam.',[['Solltest du hier ruckartiges Lenken und Bremsen vermeiden?',1,'Sonst können die Reifen die Haftung verlieren.']]],
+['117','gefahr','Seitenwind',()=>tri(S.wind(K)),'Warnt vor starkem Seitenwind.','Typisch an Brücken, Waldschneisen und Talübergängen. Halte das Lenkrad fest, fahre langsamer und halte beim Überholen großer Fahrzeuge mehr Abstand. Anhänger und Dachboxen machen das Auto anfälliger.','Auf einer hohen Talbrücke drückt eine Böe dein Auto nach links. Du hältst das Lenkrad mit beiden Händen und lenkst ruhig gegen.',[['Musst du besonders beim Vorbeifahren an Lkw aufpassen?',1,'Im Windschatten fällt der Wind kurz weg und trifft dich danach plötzlich wieder.']]],
+['120','gefahr','Verengte Fahrbahn',()=>tri(S.narrow(K)),'Warnt davor, dass die Fahrbahn von beiden Seiten schmaler wird.','Die Fahrbahn wird enger, z. B. vor einer Brücke. Fahre langsamer und rechne mit Gegenverkehr, der wenig Platz hat. Wer an einer Engstelle Vorrang hat, regeln ggf. die Zeichen 208 und 308.','Vor einer schmalen Brücke wird die Straße enger. Ein Lkw kommt entgegen – du verringerst die Geschwindigkeit und lässt ihn passieren.',[['Wird die Fahrbahn hier von beiden Seiten schmaler?',1,'Bei Zeichen 121 wäre nur eine Seite betroffen.']]],
+['121','gefahr','Einseitig (rechts) verengte Fahrbahn',()=>tri(S.narrowR(K)),'Warnt davor, dass die Fahrbahn auf der rechten Seite schmaler wird.','Endet dadurch ein Fahrstreifen, gilt das Reißverschlussverfahren: Die Fahrzeuge auf dem durchgehenden Streifen lassen unmittelbar vor der Engstelle abwechselnd je ein Fahrzeug einfädeln.','Vor einer Baustelle endet der rechte Fahrstreifen. Du fährst bis kurz vor die Engstelle und fädelst dich im Reißverschlussverfahren ein.',[['Musst du beim Reißverschlussverfahren schon weit vor der Engstelle wechseln?',0,'Eingefädelt wird erst unmittelbar vor Beginn der Verengung.']]],
+['123','gefahr','Arbeitsstelle',()=>tri(S.work(K)),'Warnt vor einer Baustelle auf oder neben der Fahrbahn.','Rechne mit Bauarbeitern, Baufahrzeugen, Schmutz und schmalen Fahrstreifen. Halte Geschwindigkeitsbeschränkungen besonders genau ein – Arbeiter sind kaum geschützt.','Auf der Autobahn kündigt das Zeichen eine Baustelle mit engen Fahrstreifen an. Du hältst die angeordneten 80 km/h ein und fährst nicht neben Lkw im schmalen linken Streifen.',[['Musst du an einer Arbeitsstelle mit Personen auf der Fahrbahn rechnen?',1,'Bauarbeiter können plötzlich auftauchen.']]],
+['124','gefahr','Stau',()=>tri(S.jam(K)),'Warnt vor Stau oder stockendem Verkehr.','Bremse rechtzeitig und warne Nachfolgende mit der Warnblinkanlage. Auf Autobahnen und Außerortsstraßen mit mindestens zwei Fahrstreifen je Richtung musst du eine Rettungsgasse bilden, sobald der Verkehr steht oder nur noch Schrittgeschwindigkeit fährt.','Hinter einer Kuppe siehst du das Zeichen und stehende Autos. Du bremst, schaltest den Warnblinker ein und bildest eine Rettungsgasse: ganz links nach links, alle anderen nach rechts.',[['Fahren bei einer Rettungsgasse auf einer dreispurigen Autobahn die Fahrzeuge der mittleren Spur nach rechts?',1,'Nur die ganz linke Spur weicht nach links aus, alle anderen nach rechts.'],['Darfst du mit der Rettungsgasse warten, bis du ein Martinshorn hörst?',0,'Die Rettungsgasse muss schon gebildet werden, sobald der Verkehr stockt.']]],
+['125','gefahr','Gegenverkehr',()=>tri(S.onc(K)),'Warnt vor Gegenverkehr.','Ab hier kommen dir Fahrzeuge entgegen, z. B. nach einer Einbahnstraße oder wenn eine Richtungsfahrbahn auf die Gegenseite geführt wird. Fahre rechts und überhole nur, wenn es sicher möglich ist.','In einer Autobahnbaustelle wird der Verkehr auf die Gegenfahrbahn geleitet. Das Zeichen warnt dich: Gleich kommen dir Fahrzeuge entgegen, nur durch eine Markierung getrennt.',[['Musst du nach diesem Zeichen mit entgegenkommenden Fahrzeugen rechnen?',1,'Genau davor warnt das Zeichen.']]],
+['131','gefahr','Lichtzeichenanlage',()=>tri(S.light(K),.46),'Warnt vor einer Ampel, mit der man nicht rechnet.','Steht vor Ampeln an unerwarteten Stellen, z. B. außerorts oder hinter einer Kurve. Fahre so, dass du bei Gelb oder Rot sicher anhalten kannst.','Außerorts hinter einer Kurve steht eine Baustellenampel. Dank des Zeichens bist du schon langsamer und hältst bei Rot entspannt an.',[['Musst du darauf vorbereitet sein, bei Rot anhalten zu müssen?',1,'Das Zeichen kündigt eine Ampel an.']]],
+['133','gefahr','Fußgänger',()=>tri(S.zebra(K)),'Warnt vor Fußgängern, die die Fahrbahn überqueren.','Das Zeichen kündigt z. B. einen Fußgängerüberweg oder eine Stelle an, an der oft Fußgänger queren. Fahre bremsbereit und rechne mit plötzlich auftauchenden Personen.','Außerorts kündigt das Zeichen einen Zebrastreifen an einer Bushaltestelle an. Du nimmst den Fuß vom Gas und achtest auf Personen am Fahrbahnrand.',[['Haben Fußgänger allein wegen dieses Warnzeichens Vorrang wie an einem Zebrastreifen?',0,'Das Warnzeichen gibt keinen Vorrang – den regelt erst der Fußgängerüberweg (Zeichen 350 mit Markierung).']]],
+['136','gefahr','Kinder',()=>tri(S.kids(K)),'Warnt vor Kindern, z. B. an Schulen, Kindergärten oder Spielplätzen.','Kinder sind unberechenbar und laufen manchmal plötzlich auf die Fahrbahn. Fahre besonders vorsichtig und bremsbereit, achte auf Kinder zwischen parkenden Autos. Nach § 3 StVO musst du dich so verhalten, dass eine Gefährdung von Kindern ausgeschlossen ist.','Vor einer Grundschule rollt ein Ball zwischen zwei parkenden Autos hervor. Du bremst sofort, weil gleich ein Kind folgen könnte.',[['Musst du bei einem rollenden Ball damit rechnen, dass ein Kind hinterherläuft?',1,'Kinder achten im Spiel oft nicht auf den Verkehr.']]],
+['138','gefahr','Radverkehr',()=>tri(S.rider(K)),'Warnt vor Radfahrenden, die die Fahrbahn queren oder einfahren.','Rechne mit Radfahrenden von der Seite. Beim Überholen gilt ein Mindestabstand von 1,5 m innerorts und 2 m außerorts.','Außerorts kreuzt ein Radweg die Landstraße. Eine Radfahrerin will queren – du fährst bremsbereit und gibst ihr Raum.',[['Beträgt der Mindestabstand beim Überholen von Radfahrenden innerorts 1,5 m?',1,'Innerorts 1,5 m, außerorts 2 m (§ 5 Abs. 4 StVO).'],['Reichen außerorts beim Überholen eines Radfahrers 1 m Abstand?',0,'Außerorts sind mindestens 2 m vorgeschrieben.']]],
+['142','gefahr','Wildwechsel',()=>tri(S.deer(K)),'Warnt vor Wild, das die Straße überqueren kann.','Besonders in der Dämmerung und nachts. Fahre langsamer und beobachte die Straßenränder. Taucht Wild auf: abblenden, hupen, bremsen – aber nicht riskant ausweichen. Ein Zusammenstoß mit dem Tier ist meist weniger gefährlich als mit einem Baum oder dem Gegenverkehr.','Abends im Wald steht ein Reh am Straßenrand. Du bremst, blendest ab und hupst – und rechnest mit weiteren Tieren.',[['Solltest du einem Reh mit einem riskanten Lenkmanöver ausweichen?',0,'Ausweichen führt oft zu schwereren Unfällen. Besser: bremsen und Lenkrad gerade halten.'],['Musst du nach einem querenden Tier mit weiteren Tieren rechnen?',1,'Wild ist häufig in Gruppen unterwegs.']]],
+['151','gefahr','Bahnübergang',()=>tri(S.train(K,W),.46),'Warnt vor einem Bahnübergang.','Ab diesem Zeichen dürfen Kraftfahrzeuge bis einschließlich des Bahnübergangs keine anderen Kraftfahrzeuge überholen. Fahre mit mäßiger Geschwindigkeit heran – Schienenfahrzeuge haben immer Vorrang. Baken (drei-, zwei-, einstreifig) zeigen die Entfernung.','Vor dem Bahnübergang senkt sich die Schranke. Du hältst vor dem Andreaskreuz und wartest, bis die Schranke ganz offen ist.',[['Darfst du ab diesem Zeichen bis zum Bahnübergang ein anderes Auto überholen?',0,'Kraftfahrzeuge dürfen hier nicht überholt werden.']]],
+['201','vorfahrt','Andreaskreuz',()=>`<g transform="rotate(40 50 50)">${plank}</g><g transform="rotate(-40 50 50)">${plank}</g>`,'Schienenfahrzeuge haben Vorrang.','Das Andreaskreuz steht unmittelbar vor dem Bahnübergang. Du musst warten, wenn sich ein Zug nähert, rotes Blinklicht leuchtet oder Schranken sich senken. Parken ist davor und dahinter innerorts bis 5 m, außerorts bis 50 m verboten.','An einem Bahnübergang ohne Schranke hörst du ein Pfeifen. Du hältst vor dem Andreaskreuz und lässt den Zug passieren.',[['Darfst du innerorts 3 m vor einem Andreaskreuz parken?',0,'Innerorts ist das Parken bis 5 m davor und dahinter verboten.'],['Haben Züge am Andreaskreuz Vorrang?',1,'Schienenfahrzeuge haben hier immer Vorrang.']]],
+['205','vorfahrt','Vorfahrt gewähren!',()=>`<path d="M5 9H95L50 91z" fill="#fff" stroke="${R}" stroke-width="9" stroke-linejoin="round"/>`,'Du musst Vorfahrt gewähren.','Fahrzeuge auf der kreuzenden Straße haben Vorfahrt. Fahre langsam heran und warte, wenn nötig. Anhalten musst du nur, wenn sonst jemand behindert würde. Ein Zusatzzeichen kann den Verlauf der Vorfahrtstraße zeigen.','Du willst aus einer Nebenstraße auf die Hauptstraße. Von links kommt ein Bus – du wartest, bis er vorbei ist, und fährst dann ein.',[['Musst du hier auch anhalten, wenn die Straße frei ist?',0,'Immer anhalten musst du nur bei Zeichen 206 (STOP).'],['Hat der Verkehr auf der kreuzenden Straße Vorfahrt?',1,'Du musst ihm Vorfahrt gewähren.']]],
+['206','vorfahrt','Halt! Vorfahrt gewähren!',()=>`<polygon points="${oct(48)}" fill="#fff"/><polygon points="${oct(44.5)}" fill="${R}"/>`+tx(50,60,29,'STOP',W),'Anhalten und Vorfahrt gewähren.','Du musst immer vollständig anhalten – an der Haltlinie oder, wenn keine da ist, dort, wo du die Kreuzung überblicken kannst. Erst dann darfst du unter Beachtung der Vorfahrt weiterfahren, auch wenn die Straße frei ist.','An einer unübersichtlichen Einmündung steht ein STOP-Schild. Obwohl niemand kommt, bringst du dein Auto an der Haltlinie zum Stillstand und schaust nach beiden Seiten.',[['Darfst du bei freier Sicht ohne Anhalten weiterfahren?',0,'Bei STOP ist ein vollständiger Halt immer Pflicht.'],['Musst du an der Haltlinie anhalten, wenn eine vorhanden ist?',1,'Die Haltlinie zeigt, wo du anhalten musst.']]],
+['208','vorfahrt','Vorrang des Gegenverkehrs',()=>ring(`<path d="M36 82L24 62H32V22H40V62H48z" fill="${K}"/><path d="M64 18L76 38H68V78H60V38H52z" fill="${R}"/>`),'Der Gegenverkehr hat an der Engstelle Vorrang.','Du musst entgegenkommende Fahrzeuge zuerst durch die Engstelle lassen. Warte rechtzeitig davor, damit der Gegenverkehr nicht behindert wird.','Vor einer einspurigen Brücke steht dieses Zeichen. Auf der anderen Seite fährt ein Auto heran – du wartest vor der Brücke.',[['Musst du vor der Engstelle warten, wenn Gegenverkehr kommt?',1,'Der Gegenverkehr hat Vorrang.'],['Hast du hier Vorrang vor dem Gegenverkehr?',0,'Das wäre das blaue Zeichen 308.']]],
+['301','vorfahrt','Vorfahrt',()=>tri(S.prio(K),.46),'Vorfahrt an der nächsten Kreuzung oder Einmündung.','Das Zeichen gilt nur für die nächste Kreuzung oder Einmündung. Die anderen müssen dir dort Vorfahrt gewähren. Trotzdem gilt: vorsichtig heranfahren, die Vorfahrt nie erzwingen.','Auf der Landstraße kündigt das Zeichen eine Einmündung an. Dort wartet ein Traktor – du hast Vorfahrt, behältst ihn aber im Blick.',[['Gilt dieses Zeichen für alle folgenden Kreuzungen?',0,'Nur für die nächste Kreuzung oder Einmündung. Dauerhaft gilt Zeichen 306.']]],
+['306','vorfahrt','Vorfahrtstraße',()=>dia,'Du fährst auf einer Vorfahrtstraße.','Du hast an allen folgenden Kreuzungen und Einmündungen Vorfahrt – bis Zeichen 307 oder einem Zeichen 205/206. Außerorts ist auf der Fahrbahn einer Vorfahrtstraße das Parken verboten. Zeigt ein Zusatzzeichen einen abknickenden Verlauf, musst du blinken, wenn du ihm folgst.','Du fährst außerorts auf einer Vorfahrtstraße und willst kurz anhalten, um auf die Karte zu schauen. Parken auf der Fahrbahn ist hier verboten – du fährst auf einen Parkplatz.',[['Darfst du außerorts auf der Fahrbahn einer Vorfahrtstraße parken?',0,'Außerorts ist das Parken dort verboten.'],['Musst du blinken, wenn du einer abknickenden Vorfahrtstraße folgst?',1,'Dem Verlauf zu folgen ist wie Abbiegen – du musst es ankündigen.']]],
+['307','vorfahrt','Ende der Vorfahrtstraße',()=>dia+stripes(6,8,'#222',0,32),'Hier endet die Vorfahrtstraße.','Ab hier gelten wieder andere Vorfahrtzeichen oder rechts vor links. Oft folgt kurz danach ein Zeichen 205 oder 206.','Am Ortsausgang endet die Vorfahrtstraße. An der nächsten ungeregelten Kreuzung achtest du wieder auf Fahrzeuge von rechts.',[['Hast du nach diesem Zeichen weiter an allen Kreuzungen Vorfahrt?',0,'Die Vorfahrtstraße endet – danach gelten andere Regeln.']]],
+['308','vorfahrt','Vorrang vor dem Gegenverkehr',()=>sq(`<path d="M64 16L80 40H70V84H58V40H48z" fill="${W}"/><path d="M34 80L23 62H30V24H38V62H45z" fill="${R}"/>`),'Du hast an der Engstelle Vorrang vor dem Gegenverkehr.','Entgegenkommende müssen warten. Fahre trotzdem vorsichtig und erzwinge deinen Vorrang nicht, wenn jemand ihn missachtet.','Vor einer Engstelle zeigt dir das blaue Schild, dass du zuerst fahren darfst. Ein entgegenkommendes Auto wartet.',[['Hast du an dieser Engstelle Vorrang?',1,'Der weiße Pfeil (deine Richtung) ist größer.'],['Darfst du deinen Vorrang erzwingen, wenn der Gegenverkehr ihn missachtet?',0,'§ 1 StVO: ständige Vorsicht und gegenseitige Rücksicht.']]],
+['720','vorfahrt','Grünpfeil',()=>gruen(),'Rechtsabbiegen bei Rot nach dem Anhalten erlaubt.','Du musst zuerst an der Haltlinie anhalten. Danach darfst du rechts abbiegen, wenn du Fußgänger und Fahrzeuge der freigegebenen Richtungen (z. B. Radfahrende) weder behinderst noch gefährdest. Ein grüner Leuchtpfeil in der Ampel ist etwas anderes – dort fährst du ohne Anhalten.','An einer roten Ampel mit Grünpfeil-Schild hältst du an, lässt eine Fußgängerin queren und biegst dann vorsichtig rechts ab.',[['Darfst du bei Rot mit Grünpfeil-Schild ohne vorheriges Anhalten rechts abbiegen?',0,'Anhalten ist Pflicht – sonst drohen Bußgeld und Punkt.'],['Darfst du nach dem Anhalten rechts abbiegen, wenn niemand behindert wird?',1,'Genau das erlaubt der Grünpfeil.']]],
+['721','vorfahrt','Grünpfeil für den Radverkehr',()=>gruen(at(S.bike(GN),56,28,.26),8),'Nur Radfahrende dürfen bei Rot nach dem Anhalten rechts abbiegen.','Seit der StVO-Novelle 2020 gibt es diesen Grünpfeil nur für den Radverkehr (vom Radfahrstreifen oder Radweg aus). Für Autofahrende gilt er nicht.','Du stehst mit dem Auto an einer roten Ampel. Rechts neben dir biegt eine Radfahrerin nach kurzem Halt ab – du wartest auf Grün.',[['Darfst du mit dem Auto bei diesem Schild bei Rot rechts abbiegen?',0,'Dieser Grünpfeil gilt ausschließlich für Radfahrende.']]],
+['209','gebot','Vorgeschriebene Fahrtrichtung rechts',()=>MS(S.right(W)),'Du musst an der nächsten Kreuzung rechts abbiegen.','Blaue runde Zeichen sind Gebote. Hier ist die Fahrtrichtung rechts vorgeschrieben; Geradeausfahren und Linksabbiegen sind verboten. Das Zeichen gibt es auch für links.','An einer Einmündung zwingt das Zeichen alle Fahrzeuge nach rechts, weil links eine Einbahnstraße beginnt.',[['Darfst du hier geradeaus weiterfahren?',0,'Nur Rechtsabbiegen ist erlaubt.']]],
+['211','gebot','Hier rechts',()=>MS(S.hereR(W)),'Du musst genau hier, am Zeichen, rechts abbiegen.','Anders als Zeichen 209 steht dieses Zeichen direkt an der Stelle, an der abgebogen werden muss, z. B. an einer Baustellen-Umleitung.','Hinter einer Absperrung zeigt das Zeichen, dass du genau hier rechts in die Umleitung abbiegen musst.',[['Musst du hier rechts abbiegen?',1,'Der rechtwinklige Pfeil bedeutet „hier rechts“.']]],
+['214','gebot','Vorgeschriebene Fahrtrichtung geradeaus oder rechts',()=>MS(S.upR(W)),'Du darfst nur geradeaus fahren oder rechts abbiegen.','Linksabbiegen (und damit auch Wenden) ist verboten.','An einer Kreuzung mit Straßenbahngleisen ist Linksabbiegen untersagt. Du fährst geradeaus und wendest später an einer erlaubten Stelle.',[['Darfst du an dieser Kreuzung links abbiegen?',0,'Erlaubt sind nur geradeaus und rechts.']]],
+['215','gebot','Kreisverkehr',()=>MS(S.round(W),.72),'Kreisverkehr – du fährst rechts herum in Pfeilrichtung.','Meist zusammen mit Zeichen 205: Wer im Kreis fährt, hat Vorfahrt. Beim Einfahren nicht blinken, beim Ausfahren rechts blinken. Auf der Kreisfahrbahn ist Halten verboten. Die Mittelinsel dürfen nur große Fahrzeuge überfahren, wenn es nicht anders geht.','Du fährst ohne zu blinken in den Kreisverkehr ein, lässt ein Auto im Kreis passieren und blinkst kurz vor deiner Ausfahrt rechts.',[['Musst du beim Einfahren in den Kreisverkehr blinken?',0,'Blinken beim Einfahren ist unzulässig – nur beim Ausfahren.'],['Darfst du auf der Kreisfahrbahn halten?',0,'Halten ist auf der Kreisfahrbahn verboten.']]],
+['220','gebot','Einbahnstraße',()=>`<rect x="2" y="28" width="96" height="44" rx="4" fill="#fff"/><rect x="4" y="30" width="92" height="40" rx="3" fill="${B}"/><path d="M10 42H68V34L92 50L68 66V58H10z" fill="${W}"/>`+tx(39,54,9.5,'Einbahnstraße'),'Einbahnstraße – Fahren nur in Pfeilrichtung.','Fahrzeuge dürfen nur in Pfeilrichtung fahren. Radverkehr in Gegenrichtung ist nur mit Zusatzzeichen erlaubt. In Einbahnstraßen darfst du auch links halten und parken. Zum Linksabbiegen ordnest du dich links ein.','In der Einbahnstraße parkst du am linken Fahrbahnrand – das ist hier erlaubt. Ein Radfahrer kommt dir entgegen, weil ein Zusatzzeichen die Gegenrichtung für Räder freigibt.',[['Darfst du in einer Einbahnstraße am linken Fahrbahnrand parken?',1,'In Einbahnstraßen ist links halten und parken erlaubt.'],['Dürfen Radfahrende hier immer gegen die Pfeilrichtung fahren?',0,'Nur mit Zusatzzeichen „Radverkehr frei“.']]],
+['222','gebot','Vorgeschriebene Vorbeifahrt rechts',()=>MS(`<g transform="rotate(135 50 50)">${S.arrowUp(W)}</g>`,.62),'Hindernis oder Verkehrsinsel rechts umfahren.','Du musst rechts an der Insel oder dem Hindernis vorbeifahren. Das Zeichen gibt es auch für links.','Auf einer Querungshilfe in der Ortsdurchfahrt steht das Zeichen. Du fährst rechts daran vorbei.',[['Darfst du links an der Verkehrsinsel vorbeifahren?',0,'Vorgeschrieben ist rechts vorbei.']]],
+['237','gebot','Radweg',()=>MS(S.bike(W),.66),'Radweg – Radfahrende müssen ihn benutzen.','Der Radweg ist benutzungspflichtig; andere Fahrzeuge dürfen ihn nicht benutzen. E-Scooter müssen Radwege ebenfalls nutzen. Kreuzt du beim Abbiegen einen Radweg, musst du geradeaus fahrende Radfahrende durchlassen.','Du biegst mit dem Auto rechts ab. Auf dem Radweg fährt eine Radfahrerin geradeaus – nach dem Schulterblick lässt du sie zuerst passieren.',[['Muss ein Radfahrer diesen Radweg benutzen?',1,'Mit dem blauen Zeichen ist der Radweg benutzungspflichtig.'],['Darfst du mit dem Auto kurz auf dem Radweg halten?',0,'Andere Fahrzeuge dürfen den Radweg nicht benutzen – auch nicht zum Halten.']]],
+['239','gebot','Gehweg',()=>MS(S.pair(W),.64),'Gehweg – nur für Fußgänger.','Fahrzeuge dürfen den Gehweg nicht benutzen. Ausnahme: Kinder bis zum vollendeten 8. Lebensjahr müssen mit dem Fahrrad den Gehweg (oder einen baulich getrennten Radweg) benutzen, bis 10 Jahre dürfen sie es. Ist Radverkehr per Zusatzzeichen frei, gilt Schrittgeschwindigkeit.','Ein siebenjähriges Kind fährt mit dem Rad auf dem Gehweg. Das ist richtig so – Kinder unter 8 Jahren müssen den Gehweg benutzen.',[['Muss ein 7-jähriges Kind mit dem Fahrrad den Gehweg benutzen?',1,'Kinder bis zum vollendeten 8. Lebensjahr müssen Gehwege benutzen.'],['Dürfen Erwachsene hier ohne Zusatzzeichen Rad fahren?',0,'Der Gehweg ist nur für Fußgänger.']]],
+['240','gebot','Gemeinsamer Geh- und Radweg',()=>blue(ln('M6 50H94',W,3)+at(S.pair(W),31,7,.38)+at(S.bike(W),27,46,.46)),'Gemeinsamer Weg für Fußgänger und Radfahrende.','Radfahrende müssen den Weg benutzen und auf Fußgänger Rücksicht nehmen; wenn nötig, passen sie ihr Tempo an den Fußverkehr an.','Auf dem gemeinsamen Weg am Fluss klingelst du als Radfahrer rechtzeitig und fährst langsam an einer Familie vorbei.',[['Müssen Radfahrende hier Rücksicht auf Fußgänger nehmen?',1,'Fußgänger dürfen weder behindert noch gefährdet werden.']]],
+['241','gebot','Getrennter Rad- und Gehweg',()=>blue(ln('M50 4V96',W,3)+at(S.bike(W),7,34,.4)+at(S.pair(W),54,26,.42)),'Getrennte Bereiche für Rad- und Fußverkehr.','Radfahrende müssen den für sie bestimmten Teil benutzen (hier links), Fußgänger den anderen. Die Aufteilung auf dem Schild entspricht der Aufteilung des Weges.','Auf einem breiten Weg ist links die Radspur, rechts der Gehweg. Mit dem Rad bleibst du links.',[['Dürfen Radfahrende auf dem Gehwegteil fahren?',0,'Jeder benutzt seinen eigenen Teil.']]],
+['242.1','gebot','Beginn eines Fußgängerbereichs',()=>zone(MS(S.pair(W),.62),'ZONE'),'Fußgängerzone – Fahrzeugverkehr verboten.','Andere als Fußgänger dürfen den Bereich nur benutzen, wenn ein Zusatzzeichen es erlaubt (z. B. Lieferverkehr). Dann gilt Schrittgeschwindigkeit, Fußgänger haben Vorrang, notfalls musst du warten.','Morgens um 7 Uhr fährt ein Lieferwagen in die Fußgängerzone – ein Zusatzzeichen erlaubt Lieferverkehr bis 10 Uhr. Er fährt Schrittgeschwindigkeit.',[['Darfst du hier mit dem Auto durchfahren, wenn kein Zusatzzeichen es erlaubt?',0,'Fahrzeugverkehr ist grundsätzlich verboten.']]],
+['244.1','gebot','Beginn einer Fahrradstraße',()=>zone(MS(S.bike(W),.66),'Fahrradstraße',11),'Fahrradstraße – vorrangig für den Radverkehr.','Andere Fahrzeuge dürfen nur fahren, wenn ein Zusatzzeichen es erlaubt (z. B. „Kfz frei“). Für alle gilt höchstens 30 km/h. Radfahrende dürfen nebeneinander fahren; der Radverkehr darf weder gefährdet noch behindert werden.','In einer Fahrradstraße mit „Anlieger frei“ fährst du zu deiner Wohnung. Zwei Radfahrer fahren nebeneinander – du bleibst geduldig dahinter.',[['Dürfen Radfahrende in einer Fahrradstraße nebeneinander fahren?',1,'Das ist ausdrücklich erlaubt.'],['Gilt hier für alle Fahrzeuge höchstens 30 km/h?',1,'In Fahrradstraßen gilt maximal 30 km/h.']]],
+['244.3','gebot','Beginn einer Fahrradzone',()=>zone(MS(S.bike(W),.66),'ZONE'),'Fahrradzone – Regeln der Fahrradstraße in einem ganzen Gebiet.','Seit 2020 können ganze Gebiete als Fahrradzone ausgewiesen werden. Es gelten die Regeln der Fahrradstraße: höchstens 30 km/h, der Radverkehr darf weder gefährdet noch behindert werden, andere Fahrzeuge nur mit Zusatzzeichen.','Ein Uni-Viertel ist Fahrradzone. Mit dem Zusatz „Kfz frei“ darfst du hineinfahren, aber höchstens 30 km/h.',[['Darfst du in einer Fahrradzone 40 km/h fahren?',0,'Höchstens 30 km/h.']]],
+['245','gebot','Bussonderfahrstreifen',()=>MS(S.bus(W,B),.64),'Fahrstreifen nur für Linienbusse.','Andere Fahrzeuge dürfen den Bussonderfahrstreifen nicht benutzen – außer ein Zusatzzeichen erlaubt es, z. B. für Taxis oder Radfahrende.','Im Berufsverkehr staut sich die Straße, der Busstreifen ist frei. Trotzdem bleibst du auf deinem Fahrstreifen.',[['Darfst du mit dem Pkw den Busstreifen benutzen, wenn gerade kein Bus kommt?',0,'Der Streifen ist Linienbussen vorbehalten.']]],
+['275','gebot','Vorgeschriebene Mindestgeschwindigkeit',()=>blue(tx(50,66,46,'30',W)),'Du darfst nicht langsamer fahren als angegeben (hier 30 km/h).','Ausnahme: Straßen-, Verkehrs-, Sicht- oder Wetterverhältnisse erfordern es. Fahrzeuge, die so schnell nicht fahren können oder dürfen, dürfen die Straße nicht benutzen.','In einem Tunnel ist eine Mindestgeschwindigkeit vorgeschrieben, damit der Verkehr flüssig bleibt. Ein Traktor mit 25 km/h darf hier nicht fahren.',[['Darfst du bei dichtem Nebel langsamer als 30 km/h fahren?',1,'Die Mindestgeschwindigkeit gilt nur, wenn die Verhältnisse es zulassen.']]],
+['250','verbot','Verbot für Fahrzeuge aller Art',()=>ring(''),'Verbot für Fahrzeuge aller Art.','Kein Fahrzeug darf hier fahren. Fahrräder und Krafträder dürfen aber geschoben werden. Zusatzzeichen können Ausnahmen zulassen, z. B. „Anlieger frei“.','Ein Park ist mit diesem Zeichen gesperrt. Du steigst vom Fahrrad ab und schiebst es durch den Park.',[['Darfst du hier dein Fahrrad schieben?',1,'Geschobene Fahrräder und Krafträder sind erlaubt.'],['Darfst du hier Fahrrad fahren?',0,'Auch Fahrräder sind Fahrzeuge.']]],
+['251','verbot','Verbot für Kraftwagen',()=>PS(S.car(K,W),.6),'Verbot für Kraftwagen und sonstige mehrspurige Kraftfahrzeuge.','Pkw, Lkw, Busse und andere mehrspurige Kraftfahrzeuge dürfen nicht hineinfahren. Motorräder (ohne Beiwagen), Mofas und Fahrräder dürfen fahren.','Eine Altstadtgasse ist für Autos gesperrt. Mit dem Motorrad darfst du hinein, mit dem Auto nicht.',[['Darfst du mit dem Motorrad (ohne Beiwagen) hier fahren?',1,'Das Verbot gilt für mehrspurige Kraftfahrzeuge.'],['Darfst du mit dem Pkw hier fahren?',0,'Pkw sind Kraftwagen.']]],
+['253','verbot','Verbot für Kraftfahrzeuge über 3,5 t',()=>PS(S.truck(K,W),.6),'Verbot für Kraftfahrzeuge über 3,5 t zulässiger Gesamtmasse (inkl. Anhänger) und Zugmaschinen – Pkw und Busse ausgenommen.','Das Zeichen hält schwere Lkw fern, z. B. aus Wohngebieten. Pkw und Kraftomnibusse dürfen fahren, auch wenn sie schwerer als 3,5 t sind.','Ein 7,5-t-Lkw darf nicht durch die Siedlung fahren, ein Reisebus schon.',[['Darf ein Reisebus mit 18 t hier fahren?',1,'Kraftomnibusse sind ausgenommen.'],['Darf ein 7,5-t-Lkw hier fahren?',0,'Er ist schwerer als 3,5 t.']]],
+['254','verbot','Verbot für Radverkehr',()=>PS(S.bike(K),.6),'Radfahren verboten.','Radfahren ist verboten, das Fahrrad darf aber geschoben werden.','Eine stark befahrene Bundesstraße ist für Radfahrende gesperrt – daneben verläuft ein Radweg.',[['Darfst du dein Fahrrad hier schieben?',1,'Wer schiebt, gilt als Fußgänger.']]],
+['255','verbot','Verbot für Krafträder',()=>PS(S.moto(K,W),.58),'Verbot für Krafträder (auch mit Beiwagen), Kleinkrafträder und Mofas.','Motorräder, Mopeds und Mofas dürfen nicht fahren; schieben ist erlaubt. Pkw dürfen fahren.','An einer kurvigen Bergstrecke ist Motorradfahren am Wochenende verboten (Zusatzzeichen „Sa, So“) – wegen Lärm und vieler Unfälle.',[['Darfst du mit dem Mofa hier fahren?',0,'Auch Mofas sind betroffen.'],['Darfst du mit dem Pkw hier fahren?',1,'Das Verbot gilt nur für Krafträder.']]],
+['259','verbot','Verbot für Fußgänger',()=>PS(S.ped(K),.56),'Fußgänger dürfen hier nicht gehen.','Das Zeichen sperrt einen Bereich für den Fußverkehr, z. B. an Zufahrten zu Schnellstraßen ohne Gehweg.','An einer Brücke ohne Gehweg steht das Zeichen – Fußgänger nutzen die Unterführung daneben.',[['Dürfen Fußgänger hier gehen?',0,'Der Bereich ist für Fußgänger gesperrt.']]],
+['260','verbot','Verbot für Krafträder und Kraftwagen',()=>ring(at(S.moto(K,W),33,14,.34)+at(S.car(K,W),28,46,.44)),'Verbot für alle Kraftfahrzeuge (Krafträder, Mofas und mehrspurige Kraftfahrzeuge).','Alle Kraftfahrzeuge sind ausgeschlossen, Radfahren ist erlaubt. Oft mit Zusatzzeichen wie „Land- und forstwirtschaftlicher Verkehr frei“ an Wirtschaftswegen.','Ein Feldweg ist mit diesem Zeichen gesperrt. Mit dem Rad darfst du fahren, mit Auto oder Mofa nicht.',[['Darfst du hier Fahrrad fahren?',1,'Fahrräder sind keine Kraftfahrzeuge.'],['Darfst du mit dem Mofa hier fahren?',0,'Mofas sind Kraftfahrzeuge.']]],
+['262','verbot','Verbot für Fahrzeuge über 5,5 t tatsächliche Masse',()=>ring(tx(50,61,30,'5,5 t')),'Verbot für Fahrzeuge, deren tatsächliches Gewicht die Angabe (hier 5,5 t) überschreitet.','Es zählt das tatsächliche Gewicht inklusive Ladung und Insassen – nicht die zulässige Gesamtmasse. Typisch vor Brücken mit begrenzter Tragfähigkeit.','Vor einer alten Brücke steht 5,5 t. Ein leerer Transporter (4 t) darf darüber, derselbe Transporter beladen mit 6 t nicht.',[['Zählt bei diesem Zeichen das tatsächliche Gewicht inklusive Ladung?',1,'Es geht um die tatsächliche Masse.']]],
+['264','verbot','Verbot für Fahrzeuge über 2 m Breite',()=>ring(`<path d="M15 50L30 39V61zM85 50L70 39V61z" fill="${K}"/>`+tx(50,58,23,'2 m')),'Verbot für Fahrzeuge, die einschließlich Ladung breiter als angegeben sind (hier 2 m).','Typisch für schmale Fahrstreifen in Autobahnbaustellen. Die Breite deines Fahrzeugs steht in der Zulassungsbescheinigung.','In einer Autobahnbaustelle ist der linke Fahrstreifen auf 2 m beschränkt. Mit deinem 2,05 m breiten Transporter bleibst du rechts.',[['Darf ein 2,20 m breites Fahrzeug hier fahren?',0,'Es ist breiter als 2 m.']]],
+['265','verbot','Verbot für Fahrzeuge über 3,8 m Höhe',()=>ring(`<path d="M50 14L39 28H61zM50 86L39 72H61z" fill="${K}"/>`+tx(50,58,21,'3,8 m')),'Verbot für Fahrzeuge, die einschließlich Ladung höher als angegeben sind (hier 3,8 m).','Typisch vor Brücken und Unterführungen. Denk an Dachboxen oder aufgeladene Gegenstände.','Mit einem Transporter samt Dachaufbau (3,9 m) wählst du eine andere Route statt durch die Unterführung.',[['Zählt die Dachlast bei der Höhe mit?',1,'Es gilt die tatsächliche Höhe einschließlich Ladung.']]],
+['267','verbot','Verbot der Einfahrt',()=>`<circle cx="50" cy="50" r="48.5" fill="#fff"/><circle cx="50" cy="50" r="46" fill="${R}"/><rect x="15" y="40" width="70" height="20" fill="#fff"/>`,'Einfahren verboten.','Typisch am Ende einer Einbahnstraße. Du darfst hier nicht hineinfahren; ein Zusatzzeichen kann z. B. den Radverkehr freigeben.','Du willst in eine Straße einbiegen und siehst das Zeichen: Es ist das Ende einer Einbahnstraße. Du suchst einen anderen Weg.',[['Darfst du hier einfahren, wenn kein Zusatzzeichen eine Ausnahme macht?',0,'Einfahren ist verboten.']]],
+['272','verbot','Wenden verboten',()=>PS(S.uturn(K),.56),'Wenden ist verboten.','Du darfst an dieser Stelle bzw. Kreuzung nicht wenden.','Du hast dich verfahren. An der Kreuzung mit diesem Zeichen wendest du nicht, sondern fährst einmal um den Block.',[['Darfst du hier wenden?',0,'Wenden ist verboten.']]],
+['274','verbot','Zulässige Höchstgeschwindigkeit',()=>ring(tx(50,66,46,'70')),'Du darfst nicht schneller fahren als angegeben (hier 70 km/h).','Die Beschränkung gilt ab dem Zeichen und endet mit Zeichen 278 oder 282, mit einer neuen Geschwindigkeitsangabe oder – zusammen mit einem Gefahrzeichen – nach der Gefahrstelle. Sie ist eine Obergrenze: Bei schlechter Sicht oder Nässe musst du langsamer fahren.','Vor einer unübersichtlichen Kreuzung ist 70 erlaubt. Danach hebt Zeichen 278 die Beschränkung auf und es gelten wieder 100 km/h.',[['Darfst du bei dichtem Nebel die angegebenen 70 km/h voll ausfahren?',0,'Die Höchstgeschwindigkeit ist eine Obergrenze – fahre den Verhältnissen angepasst.'],['Gilt die Beschränkung ab dem Zeichen?',1,'Streckenverbote gelten ab dem Zeichen.']]],
+['274.1','verbot','Beginn einer Tempo-30-Zone',()=>zone(ring(tx(50,66,46,'30')),'ZONE'),'Tempo-30-Zone – höchstens 30 km/h im ganzen Bereich.','Die Begrenzung gilt in der gesamten Zone bis Zeichen 274.2. In Tempo-30-Zonen gilt in der Regel rechts vor links; Ampeln und benutzungspflichtige Radwege gibt es dort normalerweise nicht.','Du biegst in ein Wohngebiet mit Tempo-30-Zone ein. An jeder Kreuzung schaust du nach rechts, weil rechts vor links gilt.',[['Gilt in einer Tempo-30-Zone in der Regel rechts vor links?',1,'Vorfahrtstraßen gibt es in Tempo-30-Zonen normalerweise nicht.'],['Endet die 30er-Regel an der nächsten Kreuzung?',0,'Sie gilt in der ganzen Zone bis Zeichen 274.2.']]],
+['274.2','verbot','Ende einer Tempo-30-Zone',()=>zone(`<circle cx="50" cy="50" r="44" fill="#fff" stroke="${GR}" stroke-width="10"/>`+tx(50,66,46,'30',GR),'ZONE',22,GR)+ln('M14 94L86 6','#222',4),'Ende der Tempo-30-Zone.','Danach gilt wieder die allgemeine oder die angezeigte Höchstgeschwindigkeit – innerorts meist 50 km/h.','Du verlässt das Wohngebiet und fährst auf die Hauptstraße – dort sind wieder 50 km/h erlaubt.',[['Gilt nach diesem Zeichen innerorts normalerweise wieder 50 km/h?',1,'Innerorts gilt allgemein 50 km/h.']]],
+['276','verbot','Überholverbot für Kraftfahrzeuge aller Art',()=>ring(at(S.carR(R,W),13,28,.37)+at(S.carR(K,W),50,28,.37)),'Kraftfahrzeuge dürfen mehrspurige Kraftfahrzeuge und Krafträder mit Beiwagen nicht überholen.','Einspurige Fahrzeuge wie Fahrräder, Mofas und Motorräder darfst du weiterhin überholen – mit genügend Abstand. Das Verbot gilt ab dem Zeichen bis Zeichen 280 oder 282.','Auf einer kurvigen Landstraße gilt Überholverbot. Einen Traktor darfst du nicht überholen, einen Radfahrer mit 2 m Abstand schon, wenn die Sicht es erlaubt.',[['Darfst du hier einen Pkw überholen?',0,'Mehrspurige Kraftfahrzeuge dürfen nicht überholt werden.'],['Darfst du einen Radfahrer mit ausreichendem Abstand überholen?',1,'Einspurige Fahrzeuge dürfen überholt werden.']]],
+['277','verbot','Überholverbot für Kraftfahrzeuge über 3,5 t',()=>ring(at(S.truckR(R,W),13,26,.37)+at(S.carR(K,W),50,28,.37)),'Kraftfahrzeuge über 3,5 t zulässiger Gesamtmasse (und Zugmaschinen) dürfen keine mehrspurigen Kfz überholen – Pkw und Busse ausgenommen.','Für dich mit dem Pkw gilt das Verbot nicht. Ein Lkw mit 7,5 t darf hier aber keinen anderen Lkw überholen.','Auf der Autobahn bergauf bleiben die Lkw rechts hintereinander, du überholst sie mit deinem Pkw links.',[['Darfst du mit dem Pkw hier einen Lkw überholen?',1,'Das Verbot gilt nicht für Pkw.'],['Darf ein 12-t-Lkw hier einen anderen Lkw überholen?',0,'Für ihn gilt das Überholverbot.']]],
+['277.1','verbot','Überholverbot für einspurige Fahrzeuge',()=>ring(at(S.carR(R,W),13,28,.37)+at(S.bike(K),52,36,.34)),'Mehrspurige Kraftfahrzeuge dürfen einspurige Fahrzeuge (z. B. Fahrräder, Motorräder) nicht überholen.','Neu seit 2020: Das Zeichen steht an Engstellen, an denen der Seitenabstand zu Radfahrenden nicht eingehalten werden kann. Du musst dahinter bleiben.','Auf einer schmalen Straße mit Mittelinsel bleibst du mit dem Auto hinter einem Radfahrer, bis das Verbot endet.',[['Darfst du hier mit dem Auto einen Radfahrer überholen?',0,'Genau das verbietet dieses Zeichen.']]],
+['278','verbot','Ende der zulässigen Höchstgeschwindigkeit',()=>endc(tx(50,66,46,'70',GR)),'Ende der Geschwindigkeitsbeschränkung (hier 70 km/h).','Danach gilt wieder die allgemeine Höchstgeschwindigkeit: innerorts 50 km/h, außerorts für Pkw 100 km/h, auf Autobahnen die Richtgeschwindigkeit 130 km/h.','Nach einer Ortsumgehung endet die 70er-Beschränkung. Du beschleunigst wieder auf höchstens 100 km/h.',[['Gilt danach außerorts für Pkw wieder 100 km/h, wenn nichts anderes angezeigt ist?',1,'Das ist die allgemeine Höchstgeschwindigkeit außerorts.']]],
+['280','verbot','Ende des Überholverbots',()=>endc(at(S.carR(GR,W),13,28,.37)+at(S.carR(GR,W),50,28,.37)),'Ende des Überholverbots für Kraftfahrzeuge aller Art.','Ab hier darfst du wieder überholen – wenn es sicher und erlaubt ist.','Nach der Kurvenstrecke endet das Überholverbot. Bei freier Sicht überholst du einen langsamen Traktor.',[['Darfst du nach diesem Zeichen wieder Pkw überholen, wenn es sicher ist?',1,'Das Überholverbot ist aufgehoben.']]],
+['281','verbot','Ende des Überholverbots für Kraftfahrzeuge über 3,5 t',()=>endc(at(S.truckR(GR,W),13,26,.37)+at(S.carR(GR,W),50,28,.37)),'Ende des Überholverbots für schwere Kraftfahrzeuge.','Kraftfahrzeuge über 3,5 t dürfen wieder überholen.','Nach dem Anstieg dürfen Lkw wieder andere Lkw überholen.',[['Richtet sich dieses Zeichen an Lkw über 3,5 t?',1,'Es hebt Zeichen 277 auf.']]],
+['282','verbot','Ende sämtlicher Streckenverbote',()=>endc('',9,7.6),'Ende aller streckenbezogenen Geschwindigkeitsbeschränkungen und Überholverbote.','Alle vorher angeordneten Geschwindigkeitsgrenzen und Überholverbote enden. Halt- und Parkverbote sind davon nicht betroffen.','Nach einer Autobahnbaustelle mit Tempo 80 und Überholverbot hebt das Zeichen beides auf.',[['Endet mit diesem Zeichen auch ein Haltverbot?',0,'Es hebt nur Geschwindigkeitsbeschränkungen und Überholverbote auf.']]],
+['283','verbot','Absolutes Haltverbot',()=>halt(),'Halten auf der Fahrbahn ist verboten.','Du darfst hier überhaupt nicht halten – auch nicht kurz zum Ein- oder Aussteigen oder zum Be- und Entladen. Das Verbot gilt nur auf der Straßenseite, auf der das Zeichen steht. Pfeile oder Zusatzzeichen zeigen Anfang, Ende oder Geltung auf dem Seitenstreifen.','Vor einem Krankenhaus willst du jemanden schnell aussteigen lassen. Wegen des absoluten Haltverbots fährst du auf den Parkplatz.',[['Darfst du hier kurz anhalten, um jemanden aussteigen zu lassen?',0,'Beim absoluten Haltverbot ist jedes Halten verboten.']]],
+['286','verbot','Eingeschränktes Haltverbot',()=>halt(B,R,false),'Halten länger als 3 Minuten verboten – außer zum Ein- oder Aussteigen oder Be- und Entladen.','Kurz halten ist erlaubt. Ein- und Aussteigen sowie Be- und Entladen dürfen auch länger dauern, wenn sie zügig erledigt werden. Parken ist verboten. Das Verbot gilt auf der Seite, auf der das Zeichen steht.','Du lieferst ein schweres Paket ab. Das Entladen dauert 5 Minuten – das ist erlaubt. Danach fährst du sofort weiter.',[['Darfst du hier 2 Minuten halten, um jemanden aussteigen zu lassen?',1,'Kurzes Halten und Aussteigenlassen sind erlaubt.'],['Darfst du hier 15 Minuten parken, um einzukaufen?',0,'Parken ist verboten.']]],
+['290.1','verbot','Beginn eines eingeschränkten Haltverbots für eine Zone',()=>zone(halt(B,R,false),'ZONE'),'Eingeschränktes Haltverbot in einer ganzen Zone.','In der gesamten Zone gilt das eingeschränkte Haltverbot bis Zeichen 290.2. Parken ist nur auf dafür gekennzeichneten Flächen erlaubt – oft mit Parkschein oder Parkscheibe.','In der Innenstadt-Zone parkst du nur auf markierten Flächen mit Parkschein.',[['Darfst du in der Zone überall am Straßenrand parken?',0,'Nur auf gekennzeichneten Flächen.']]],
+['290.2','verbot','Ende eines eingeschränkten Haltverbots für eine Zone',()=>zone(halt('#dfe3e8',GR,false),'ZONE',22,GR)+ln('M14 94L86 6','#222',4),'Ende der Haltverbotszone.','Danach gelten wieder die allgemeinen Regeln zum Halten und Parken.','Am Rand der Innenstadt endet die Zone; dort darfst du wieder am Fahrbahnrand parken, wenn nichts anderes verboten ist.',[['Endet mit diesem Zeichen das Zonen-Haltverbot?',1,'Es kennzeichnet das Ende der Zone.']]],
+['310','richt','Ortstafel – Anfang',()=>ortsT(tx(50,54,16,'Musterstadt')+tx(50,68,8.5,'Kreis Beispielland')),'Beginn einer geschlossenen Ortschaft.','Ab der gelben Ortstafel gelten die Regeln für innerorts: höchstens 50 km/h, wenn nichts anderes angeordnet ist. Entscheidend ist die Ortstafel – nicht die Bebauung.','Du fährst mit 80 km/h auf ein Dorf zu. Spätestens an der Ortstafel hast du auf 50 km/h abgebremst.',[['Gilt ab der gelben Ortstafel innerorts 50 km/h?',1,'Die Ortstafel markiert den Beginn der geschlossenen Ortschaft.'],['Darfst du bis zu den ersten Häusern noch 100 km/h fahren?',0,'Maßgeblich ist die Ortstafel, nicht die Bebauung.']]],
+['311','richt','Ortstafel – Ende',()=>ortsT(tx(50,43,9,'Nachbarort 5 km')+tx(50,63,15,'Musterstadt'))+ln('M8 74L92 50',R,5),'Ende einer geschlossenen Ortschaft.','Ab hier gelten die Regeln für außerorts: Pkw höchstens 100 km/h, wenn nichts anderes angeordnet ist.','Hinter der durchgestrichenen Ortstafel beschleunigst du auf der Landstraße auf höchstens 100 km/h.',[['Darfst du mit dem Pkw danach ohne weitere Beschilderung bis 100 km/h fahren?',1,'Das ist die Höchstgeschwindigkeit für Pkw außerorts.']]],
+['314','richt','Parken',()=>sq(tx(50,79,76,'P',W)),'Parken erlaubt (Parkplatz).','Zusatzzeichen können das Parken einschränken, z. B. zeitlich, nur mit Parkscheibe oder nur für bestimmte Fahrzeuge wie Elektrofahrzeuge oder Carsharing.','Auf einem Parkplatz mit „2 Std. mit Parkscheibe“ stellst du die Parkscheibe auf die nächste halbe Stunde nach deiner Ankunft.',[['Stellt man die Parkscheibe auf die nächste halbe Stunde nach der Ankunft?',1,'Kommst du um 10:10 Uhr an, stellst du 10:30 Uhr ein.']]],
+['315','richt','Parken auf Gehwegen',()=>sq(tx(28,62,50,'P',W)+at(S.car(W,B),48,38,.44)+ln('M46 82H66V74H92',W,3)),'Parken auf dem Gehweg erlaubt – in der gezeigten Aufstellung.','Nur Fahrzeuge bis 2,8 t zulässiger Gesamtmasse dürfen so parken. Das Bild zeigt, ob ganz oder halb auf dem Gehweg und ob längs oder quer geparkt wird.','In einer engen Straße dürfen Pkw halb auf dem Gehweg parken. Du achtest darauf, dass Fußgänger mit Kinderwagen noch vorbeikommen.',[['Darf ein Transporter mit 3,5 t zulässiger Gesamtmasse hier auf dem Gehweg parken?',0,'Erlaubt nur bis 2,8 t zulässige Gesamtmasse.']]],
+['325.1','richt','Beginn eines verkehrsberuhigten Bereichs',()=>spiel,'Verkehrsberuhigter Bereich („Spielstraße“) – Schrittgeschwindigkeit.','Fußgänger dürfen die Straße in ganzer Breite benutzen, Kinderspiele sind überall erlaubt. Fahrzeuge fahren Schrittgeschwindigkeit und dürfen Fußgänger weder gefährden noch behindern – notfalls warten. Parken nur auf gekennzeichneten Flächen (Ein-/Aussteigen und Be-/Entladen ausgenommen). Wer den Bereich verlässt, muss allen anderen Vorfahrt gewähren.','Kinder spielen Federball mitten auf der Fahrbahn. Du hältst an und wartest, bis sie Platz machen.',[['Dürfen Kinder hier auf der Fahrbahn spielen?',1,'Kinderspiele sind überall erlaubt.'],['Hast du beim Herausfahren aus dem Bereich Vorfahrt vor Fahrzeugen von links?',0,'Wer einen verkehrsberuhigten Bereich verlässt, muss allen Vorfahrt gewähren.']]],
+['325.2','richt','Ende eines verkehrsberuhigten Bereichs',()=>spiel+ln('M6 80L94 20',R,6),'Ende des verkehrsberuhigten Bereichs.','Beim Hinausfahren musst du allen anderen Verkehrsteilnehmern Vorfahrt gewähren. Danach gilt wieder die normale Höchstgeschwindigkeit.','Du fährst aus der Spielstraße auf eine Wohnstraße und lässt einen Radfahrer von links durch.',[['Musst du beim Verlassen des Bereichs anderen Vorfahrt gewähren?',1,'Das gilt auch gegenüber Verkehr von links.']]],
+['330.1','richt','Autobahn',()=>sq(at(S.mw(W),12,10,.76)),'Beginn der Autobahn.','Nur für Kraftfahrzeuge mit einer bauartbedingten Höchstgeschwindigkeit über 60 km/h. Halten (auch auf dem Seitenstreifen), Wenden und Rückwärtsfahren sind verboten. Es gilt die Richtgeschwindigkeit 130 km/h. Der Verkehr auf der Autobahn hat Vorfahrt vor Einfahrenden.','Ein Mofa darf nicht auf die Autobahn. Du fährst mit dem Pkw über den Beschleunigungsstreifen auf und fädelst dich in eine Lücke ein.',[['Darfst du auf dem Seitenstreifen halten, um zu telefonieren?',0,'Halten ist nur im Notfall, z. B. bei einer Panne, erlaubt.'],['Hat der Verkehr auf der Autobahn Vorfahrt vor Einfahrenden?',1,'Einfahrende müssen sich einordnen.']]],
+['330.2','richt','Ende der Autobahn',()=>sq(at(S.mw(W),12,10,.76))+ln('M12 88L88 12',R,6),'Ende der Autobahn.','Ab hier gelten die besonderen Autobahnregeln nicht mehr – oft beginnt eine Landstraße mit 100 km/h oder ein Ort.','Die Autobahn endet vor einer Stadt. Du passt deine Geschwindigkeit an die neue Beschilderung an.',[['Gelten nach diesem Zeichen die besonderen Autobahnregeln weiter?',0,'Die Autobahn endet hier.']]],
+['331.1','richt','Kraftfahrstraße',()=>sq(at(S.car(W,B),12,16,.76)),'Beginn einer Kraftfahrstraße.','Wie auf der Autobahn sind nur Kraftfahrzeuge mit mehr als 60 km/h bauartbedingter Höchstgeschwindigkeit erlaubt. Halten (auch auf dem Seitenstreifen), Wenden und Rückwärtsfahren sind verboten. Außerorts gilt für Pkw ohne andere Beschilderung 100 km/h.','Eine gut ausgebaute Bundesstraße ist Kraftfahrstraße. Traktoren und Radfahrende sind dort nicht erlaubt.',[['Darf ein Traktor mit 40 km/h Höchstgeschwindigkeit die Kraftfahrstraße benutzen?',0,'Nur Kfz mit mehr als 60 km/h bauartbedingter Höchstgeschwindigkeit.']]],
+['331.2','richt','Ende der Kraftfahrstraße',()=>sq(at(S.car(W,B),12,16,.76))+ln('M12 88L88 12',R,6),'Ende der Kraftfahrstraße.','Danach dürfen auch langsamere Fahrzeuge die Straße benutzen; die besonderen Regeln enden.','Nach dem Zeichen rechnest du wieder mit Traktoren und Radfahrenden.',[['Musst du danach mit langsamen Fahrzeugen rechnen?',1,'Sie dürfen die Straße wieder benutzen.']]],
+['350','richt','Fußgängerüberweg',()=>sq(`<path d="M50 13L89 85H11z" fill="${W}"/>`+at(S.ped(K),31,27,.42)+`<path d="M22 82l4-6h7l-4 6zM37 82l3-6h7l-3 6zM53 82l1-6h7l-1 6zM68 82l-1-6h7l2 6z" fill="${K}"/>`),'Fußgängerüberweg (Zebrastreifen).','Fußgängern und Rollstuhlfahrenden, die den Überweg erkennbar benutzen wollen, musst du das Überqueren ermöglichen. Fahre mit mäßiger Geschwindigkeit heran und halte wenn nötig an. Überholen ist verboten, Halten bis 5 m davor ebenfalls.','Eine ältere Frau steht am Zebrastreifen und schaut zu dir. Du hältst an und lässt sie über die Straße gehen.',[['Darfst du 3 m vor dem Zebrastreifen halten?',0,'Halten ist bis 5 m davor verboten.'],['Musst du anhalten, wenn ein Fußgänger erkennbar queren will?',1,'Fußgänger haben am Überweg Vorrang.'],['Hat ein Radfahrer, der über den Zebrastreifen fährt, dort Vorrang?',0,'Vorrang haben Fußgänger – wer das Rad schiebt, gilt als Fußgänger.']]],
+['357','richt','Sackgasse',()=>sq(`<rect x="42" y="38" width="16" height="50" fill="${W}"/><rect x="22" y="20" width="56" height="18" fill="${R}"/>`),'Sackgasse – keine Durchfahrt.','Die Straße endet. Ein zusätzliches Sinnbild kann zeigen, dass Fußgänger oder Radfahrende weiterkommen.','Du suchst eine Abkürzung, siehst aber das Sackgassen-Schild und fährst weiter geradeaus.',[['Kommst du mit dem Auto am Ende dieser Straße weiter?',0,'Die Straße endet.']]],
+['1020-30','zusatz','Anlieger frei',()=>zz(tx(50,57,16,'Anlieger frei')),'Anlieger und Personen mit einem Anliegen dort dürfen einfahren.','Anlieger sind z. B. Anwohner, Besucher, Lieferanten oder Kunden in dieser Straße. Durchgangsverkehr ist ausgeschlossen.','Du besuchst eine Freundin in einer gesperrten Straße mit „Anlieger frei“ – das ist erlaubt. Als Abkürzung darfst du sie nicht nutzen.',[['Darfst du die Straße als Abkürzung nutzen?',0,'Durchgangsverkehr ist nicht erlaubt.'],['Darfst du hineinfahren, um dort jemanden zu besuchen?',1,'Dann hast du ein Anliegen dort.']]],
+['1022-10','zusatz','Radverkehr frei',()=>zz(at(S.bike(K),8,31,.4)+tx(72,60,24,'frei')),'Radfahrende sind vom Verbot darüber ausgenommen.','Steht z. B. unter Zeichen 250, 267 oder 220 (Gegenrichtung in der Einbahnstraße). Unter einem Gehweg-Zeichen dürfen Radfahrende nur Schrittgeschwindigkeit fahren.','In einer Einbahnstraße mit „Radverkehr frei“ kommen dir Radfahrer entgegen – du fährst vorsichtig und weit genug rechts.',[['Dürfen Radfahrende mit diesem Zusatz unter einem Einfahrverbot einfahren?',1,'Das Zusatzzeichen nimmt sie aus.']]],
+['ZZ-nass','zusatz','Zusatzzeichen „bei Nässe“',()=>zz(tx(50,58,19,'bei Nässe')),'Das Zeichen darüber gilt nur bei nasser Fahrbahn.','Steht z. B. unter einer Geschwindigkeitsbegrenzung oder dem Zeichen Schleudergefahr. Nass ist die Fahrbahn, wenn sie mit einem Wasserfilm bedeckt ist – nicht schon bei einzelnen feuchten Stellen.','Auf der Autobahn gilt „80 bei Nässe“. Es regnet, die Fahrbahn ist nass – du fährst höchstens 80 km/h.',[['Gilt die Beschränkung auch bei trockener Fahrbahn?',0,'Nur bei Nässe.']]],
+['ZZ-km','zusatz','Zusatzzeichen „auf … km“',()=>zz(tx(50,59,20,'auf 3 km')),'Gibt an, auf welcher Länge das Zeichen darüber gilt.','Unter Gefahrzeichen oder Verboten zeigt es, wie lang die Gefahrstrecke oder das Verbot ist.','Unter „Wildwechsel“ steht „auf 3 km“: Auf den nächsten drei Kilometern musst du mit Wild rechnen.',[['Gilt das Zeichen darüber auf den nächsten 3 km?',1,'Die Angabe nennt die Länge der Strecke.']]],
+['ZZ-m','zusatz','Zusatzzeichen Entfernungsangabe',()=>zz(tx(50,60,27,'200 m')),'Gibt die Entfernung bis zur Gefahrstelle oder Regelung an.','Das Zeichen darüber gilt erst in der angegebenen Entfernung, z. B. eine Ampel oder eine Baustelle in 200 m.','Unter „Stau“ steht „200 m“: Das Stauende ist etwa 200 m entfernt.',[['Beginnt die angekündigte Gefahrstelle sofort am Schild?',0,'Erst nach der angegebenen Entfernung.']]],
+['ZZ-zeit','zusatz','Zusatzzeichen zeitliche Beschränkung',()=>zz(tx(50,48,17,'Mo–Fr')+tx(50,67,17,'7–18 h')),'Das Zeichen darüber gilt nur zu den angegebenen Zeiten.','Außerhalb dieser Zeiten gilt das Verbot oder Gebot nicht. Hier: Montag bis Freitag von 7 bis 18 Uhr.','Ein eingeschränktes Haltverbot gilt „Mo–Fr 7–18 h“. Am Samstag darfst du dort parken.',[['Gilt das Zeichen darüber am Sonntag?',0,'Nur Montag bis Freitag.']]]
+];
+const SIGNS=D.map((a,i)=>({i,n:a[0],k:a[1],t:a[2],g:a[3],m:a[4],e:a[5],b:a[6],q:a[7]||[]}));
+const BYN=Object.fromEntries(SIGNS.map(s=>[s.n,s]));
+const cache={};
+const svg=(s,cls='sg')=>`<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${s.t}">${cache[s.n]||(cache[s.n]=s.g())}</svg>`;
+const num=s=>s.n.startsWith('ZZ')?'Zusatzzeichen':'Zeichen '+s.n;
+
+/* ---------- Speicher ---------- */
+const KEY='vz-trainer-v1';
+let DB={profiles:[]};
+try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)||DB}catch(e){}
+if(!Array.isArray(DB.profiles))DB.profiles=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+let curId=null;try{curId=sessionStorage.getItem('vz-cur')}catch(e){}
+const me=()=>DB.profiles.find(p=>p.id===curId)||null;
+const setCur=id=>{curId=id;try{id?sessionStorage.setItem('vz-cur',id):sessionStorage.removeItem('vz-cur')}catch(e){}};
+const hash=s=>{let x=5381;for(const ch of String(s))x=((x<<5)+x+ch.charCodeAt(0))|0;return 'h'+x};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const COLORS=['#0057a8','#c8102e','#17805a','#d97a00','#6b3fa0','#0f8a9c','#3c4650','#b8336a'];
+const KLASSEN=['B','B17 (Begleitetes Fahren)','BE','A','A2','A1','AM','Mofa','C/CE','Sonstige'];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function newProfile(name,klasse,color,pin){return{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,klasse,color,pin:pin?hash(pin):'',created:Date.now(),goal:20,ans:0,ok:0,box:{},st:{},sessions:[],streak:{last:'',n:0},today:{d:'',n:0}}}
+const box=(p,s)=>p.box[s.n]||0;
+const mastery=p=>Math.round(SIGNS.reduce((a,s)=>a+Math.min(5,box(p,s)),0)/(5*SIGNS.length)*100);
+const mastered=p=>SIGNS.filter(s=>box(p,s)>=3).length;
+const quote=p=>p.ans?Math.round(p.ok/p.ans*100):0;
+const catQuote=(p,k)=>{let r=0,w=0;for(const s of SIGNS)if(s.k===k&&p.st[s.n]){r+=p.st[s.n].r;w+=p.st[s.n].w}return r+w?Math.round(r/(r+w)*100):null};
+const bestExam=p=>{const e=p.sessions.filter(s=>s.m==='pruefung');return e.length?Math.min(...e.map(s=>s.fp)):null};
+const streakNow=p=>{const t=day(),y=day(new Date(Date.now()-864e5));return(p.streak.last===t||p.streak.last===y)?p.streak.n:0};
+
+function record(p,s,ok){
+  p.ans++;if(ok)p.ok++;
+  const st=p.st[s.n]||(p.st[s.n]={r:0,w:0,last:0});ok?st.r++:st.w++;st.last=Date.now();
+  p.box[s.n]=ok?Math.min(5,(p.box[s.n]||0)+1):1;
+  const t=day();
+  if(p.today.d!==t){p.today={d:t,n:0}}
+  p.today.n++;
+  if(p.streak.last!==t){p.streak.n=(p.streak.last===day(new Date(Date.now()-864e5)))?p.streak.n+1:1;p.streak.last=t}
+  save();
+}
+
+/* ---------- Fragen ---------- */
+function weightPick(p,pool,n){
+  const w=pool.map(s=>{const b=p?box(p,s):0;const seen=p&&p.st[s.n];return seen?(6-b)**2+1:20});
+  const out=[];const idx=pool.map((_,i)=>i);
+  while(out.length<n&&idx.length){let tot=idx.reduce((a,i)=>a+w[i],0),r=Math.random()*tot,k=0;for(;k<idx.length;k++){r-=w[idx[k]];if(r<=0)break}k=Math.min(k,idx.length-1);out.push(pool[idx[k]]);idx.splice(k,1)}
+  return out;
+}
+function distract(s,n){let same=SIGNS.filter(x=>x!==s&&x.k===s.k);if(same.length<n)same=same.concat(SIGNS.filter(x=>x!==s&&x.k!==s.k));return shuffle(same).slice(0,n)}
+function makeQ(type,s){
+  if(type==='mix')type=pick(s.q.length?['mc','mc','yn','sit','find']:['mc','mc','yn','find']);
+  if(type==='sit'&&!s.q.length)type='yn';
+  if(type==='mc'){const o=shuffle([s,...distract(s,3)]);return{type,s,prompt:'Was bedeutet dieses Zeichen?',opts:o.map(x=>({label:x.t,ok:x===s}))}}
+  if(type==='find'){const o=shuffle([s,...distract(s,3)]);return{type,s,prompt:`Welches Zeichen bedeutet „${s.t}“?`,opts:o.map(x=>({sign:x,ok:x===s}))}}
+  if(type==='sit'){const q=pick(s.q);return{type:'yn',s,prompt:q[0],ans:!!q[1],why:q[2]}}
+  const truth=Math.random()<.5,o=truth?s:distract(s,1)[0];
+  return{type:'yn',s,prompt:`Bedeutet dieses Zeichen „${o.t}“?`,ans:truth,why:truth?'':`„${o.t}“ wäre ${num(o)}.`};
+}
+
+/* ---------- UI-Grundlagen ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let view='start',Q=null,prefs={mode:'mix',cat:'alle',n:10},katQ='',katC='alle',cmpA=null,cmpB=null;
+const NAV=[['start','Start'],['ueben','Üben'],['pruefung','Prüfung'],['duell','Duell'],['zeichen','Alle Zeichen'],['auswertung','Auswertung'],['vergleich','Vergleich'],['profil','Profil']];
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function modal(html){$('#modal').innerHTML=`<div class="mask"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;const m=$('#modal .mask');m.addEventListener('click',e=>{if(e.target===m)closeModal()});const f=m.querySelector('input,button.pri');f&&f.focus()}
+function closeModal(){$('#modal').innerHTML=''}
+function go(v){if(Q&&!Q.done&&v!=='quiz'){if(!Q.exam||Q.i===0){Q=null}else{modal(`<h3>Prüfung abbrechen?</h3><p>Deine bisherigen Antworten werden nicht als Prüfung gewertet.</p><div class="actions"><button class="red" data-act="abort" data-to="${v}">Abbrechen</button><button data-act="close">Weiter prüfen</button></div>`);return}}
+  view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
+function header(){
+  const p=me();
+  $('#nav').innerHTML=p?NAV.map(([k,l])=>`<button data-go="${k}" class="${view===k||(view==='quiz'&&k===(Q&&Q.exam?'pruefung':Q&&Q.duel?'duell':'ueben'))?'on':''}">${l}</button>`).join(''):'';
+  $('#who').innerHTML=p?`<span class="av" style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</span><span class="nm">${esc(p.name)}</span><button data-act="logout">Abmelden</button>`:'';
+}
+function render(){
+  const p=me();
+  if(!p&&view!=='personen')view='personen';
+  if(p&&view==='personen')view='start';
+  header();
+  const f={personen:vPersonen,start:vStart,ueben:vUeben,quiz:vQuiz,pruefung:vPruefung,duell:vDuell,zeichen:vZeichen,auswertung:vAuswertung,vergleich:vVergleich,profil:vProfil}[view]||vStart;
+  app.innerHTML=f(p);
+  if(view==='zeichen'){const i=$('#ksearch');if(i&&document.activeElement!==i&&katQ)i.focus()}
+  if(view==='vergleich')loadBoard();
+}
+
+/* ---------- Ansichten ---------- */
+const WALL=['206','205','306','274','283','350','101','142','215','237','325.1','720','124','267','330.1'];
+function vPersonen(){
+  const ps=DB.profiles;
+  return `<div class="band"><div class="wrap hero">
+  <div><h1>Verkehrszeichen sicher erkennen – für die Führerscheinprüfung</h1>
+  <p>${SIGNS.length} Zeichen nach aktueller StVO (inkl. Neuerungen seit 2020) als Quiz mit Ja/Nein-, Auswahl- und Situationsfragen. Nach jeder Antwort gibt es Erklärung und Beispiel. Jede Person hat ihren eigenen Lernstand – mit Auswertung, Rangliste und Duell.</p></div>
+  <div class="wall" aria-hidden="true">${WALL.map(n=>svg(BYN[n])).join('')}</div></div></div>
+  <section><div class="wrap">
+  <h2>Wer lernt?</h2>
+  ${ps.length?`<div class="plist">${ps.map(p=>`<button class="pbtn" data-act="login" data-id="${p.id}"><span class="av" style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</span><span><b>${esc(p.name)}</b>${p.pin?' 🔒':''}<small>Klasse ${esc(p.klasse)} · Lernstand ${mastery(p)} %</small></span></button>`).join('')}</div>`:'<p class="muted">Noch keine Person angelegt. Lege dich als Erstes an – danach können weitere Personen dazukommen.</p>'}
+  <div class="actions"><button class="pri" data-act="newp">+ Neue Person anlegen</button>${ps.length?'<button class="ghost" data-act="import">Daten importieren</button>':''}</div>
+  <p class="small muted">Die Daten werden in diesem Browser gespeichert. Über „Profil → Export“ kannst du sie auf ein anderes Gerät übertragen.</p>
+  </div></section>`;
+}
+function newPForm(p){
+  const c=p?p.color:COLORS[DB.profiles.length%COLORS.length];
+  return `<button class="x" data-act="close" aria-label="Schließen">✕</button><h3>${p?'Profil bearbeiten':'Neue Person anlegen'}</h3>
+  <form id="pform"><label for="fn">Name</label><input id="fn" maxlength="30" required value="${p?esc(p.name):''}" autocomplete="off">
+  <label for="fk">Führerscheinklasse</label><select id="fk">${KLASSEN.map(k=>`<option ${p&&p.klasse===k?'selected':''}>${k}</option>`).join('')}</select>
+  <label>Farbe</label><div class="colors" id="fc">${COLORS.map(x=>`<button type="button" data-col="${x}" class="${x===c?'on':''}" style="background:${x}" aria-label="Farbe ${x}"></button>`).join('')}</div>
+  <label for="fp">PIN (optional, 4 Ziffern)${p&&p.pin?' – leer lassen = PIN behalten':''}</label><input id="fp" class="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off">
+  ${p&&p.pin?'<label><input type="checkbox" id="fpx" style="width:auto;min-height:0"> PIN entfernen</label>':''}
+  <p class="small muted">Die PIN ist ein einfacher Schutz gegen Verwechslungen, keine sichere Verschlüsselung.</p>
+  <div class="actions"><button class="pri" type="submit">${p?'Speichern':'Anlegen & loslegen'}</button><button type="button" data-act="close">Abbrechen</button></div></form>`;
+}
+function vStart(p){
+  const sd=SIGNS[(new Date().getDate()*7+new Date().getMonth()*31)%SIGNS.length];
+  const g=p.today.d===day()?p.today.n:0,weak=weakest(p,1)[0];
+  return `<div class="band"><div class="wrap hero">
+  <div><h1>Hallo ${esc(p.name)}!</h1><p>Klasse ${esc(p.klasse)} · ${mastered(p)} von ${SIGNS.length} Zeichen sicher</p>
+  <div class="kpis"><div class="kpi"><b>${mastery(p)} %</b><span>Lernstand</span></div><div class="kpi"><b>${quote(p)} %</b><span>Trefferquote</span></div><div class="kpi"><b>${streakNow(p)}</b><span>Tage in Folge</span></div></div>
+  <p style="margin-top:14px">Tagesziel: ${Math.min(g,p.goal)} von ${p.goal} Fragen</p><div class="bar"><i style="width:${Math.min(100,g/p.goal*100)}%"></i></div>
+  <div class="actions"><button class="red" data-act="quick">Schnell-Quiz (10 Fragen)</button><button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler" ${Object.values(p.st).some(x=>x.w)?'':'disabled'}>Fehler wiederholen</button></div></div>
+  <div class="card"><h3>Zeichen des Tages</h3><div class="fbs"><div>${svg(sd)}</div><div><b>${num(sd)} · ${sd.t}</b><p>${sd.m}</p><button class="ghost" data-act="detail" data-n="${sd.n}">Mehr dazu</button></div></div></div>
+  </div></div>
+  <section><div class="wrap grid g3">
+   <button class="card" style="text-align:left" data-go="ueben"><h3>Üben</h3><p class="muted">Modus und Kategorie wählen: Bedeutung, Ja/Nein, Situationen, Zeichen finden.</p></button>
+   <button class="card" style="text-align:left" data-go="pruefung"><h3>Prüfung simulieren</h3><p class="muted">30 Fragen mit Fehlerpunkten wie in der Theorieprüfung.</p></button>
+   <button class="card" style="text-align:left" data-go="duell"><h3>Duell</h3><p class="muted">Tritt am selben Gerät gegen eine andere Person an.</p></button>
+   <button class="card" style="text-align:left" data-go="zeichen"><h3>Alle Zeichen</h3><p class="muted">Nachschlagen mit Suche, Erklärung und Beispiel.</p></button>
+  </div>
+  ${weak?`<div class="wrap" style="margin-top:20px"><div class="card"><h3>Dein schwierigstes Zeichen</h3><div class="fbs"><div>${svg(weak)}</div><div><b>${num(weak)} · ${weak.t}</b><p>${weak.m}</p><p class="small muted">Merke: ${weak.e}</p></div></div></div></div>`:''}
+  </section>`;
+}
+function weakest(p,n){return SIGNS.filter(s=>p.st[s.n]&&p.st[s.n].w).sort((a,b)=>(p.st[b.n].w-p.st[b.n].r*.5)-(p.st[a.n].w-p.st[a.n].r*.5)||box(p,a)-box(p,b)).slice(0,n)}
+const MODES=[['mix','Gemischt'],['mc','Bedeutung wählen'],['yn','Ja / Nein'],['sit','Situationen'],['find','Zeichen finden'],['fehler','Fehlertraining']];
+function vUeben(p){
+  const pool=poolFor(p,prefs);
+  return `<section><div class="wrap"><h2>Üben</h2><p class="muted">Nach jeder Antwort siehst du, ob sie richtig war – mit Erklärung und Beispiel. Zeichen, die du oft falsch hast, kommen häufiger dran.</p>
+  <h4>Fragetyp</h4><div class="chips">${MODES.map(([k,l])=>`<button class="chip ${prefs.mode===k?'on':''}" data-pref="mode" data-v="${k}">${l}</button>`).join('')}</div>
+  <h4>Kategorie</h4><div class="chips"><button class="chip ${prefs.cat==='alle'?'on':''}" data-pref="cat" data-v="alle">Alle</button>${Object.entries(CAT).map(([k,c])=>`<button class="chip ${prefs.cat===k?'on':''}" data-pref="cat" data-v="${k}">${c.n}</button>`).join('')}</div>
+  <h4>Anzahl Fragen</h4><div class="chips">${[10,20,30].map(n=>`<button class="chip ${prefs.n===n?'on':''}" data-pref="n" data-v="${n}">${n}</button>`).join('')}<button class="chip ${prefs.n===999?'on':''}" data-pref="n" data-v="999">Alle (${pool.length})</button></div>
+  <div class="actions"><button class="red" data-act="startq" ${pool.length?'':'disabled'}>Los geht's</button></div>
+  ${pool.length?'':'<p class="muted">Im Fehlertraining sind gerade keine Zeichen – du hast alles richtig oder noch nichts geübt.</p>'}
+  </div></section>`;
+}
+function poolFor(p,o){let pool=SIGNS.filter(s=>o.cat==='alle'||s.k===o.cat);if(o.mode==='fehler')pool=pool.filter(s=>p.st[s.n]&&p.st[s.n].w&&box(p,s)<4);return pool}
+function startQuiz(p,o){
+  const pool=poolFor(p,o);if(!pool.length)return;
+  const picked=weightPick(p,pool,Math.min(o.n,pool.length));
+  const type=o.mode==='fehler'?'mix':o.mode;
+  Q={list:picked.map(s=>makeQ(type,s)),i:0,res:[],player:p.id,mode:o.mode,start:Date.now(),answered:false};
+  go('quiz');
+}
+function vQuiz(){
+  if(!Q)return vUeben(me());
+  if(Q.handover)return handover();
+  if(Q.done)return Q.exam?examResult():Q.duel?duelResult():quizResult();
+  const q=Q.list[Q.i],pl=DB.profiles.find(x=>x.id===Q.player),n=Q.list.length,r=Q.res[Q.i];
+  let body='';
+  if(q.type==='find')body=`<div class="sopts">${q.opts.map((o,k)=>`<button class="sopt ${r?o.ok?'ok':r.pick===k?'bad':'':''}" data-ans="${k}" ${r?'disabled':''} aria-label="Option ${k+1}">${svg(o.sign)}</button>`).join('')}</div>`;
+  else if(q.type==='mc')body=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt ${r?o.ok?'ok':r.pick===k?'bad':'':''}" data-ans="${k}" ${r?'disabled':''}><kbd>${k+1}</kbd>${o.label}</button>`).join('')}</div>`;
+  else body=`<div class="yn"><button class="y" data-ans="1" ${r?'disabled':''}>Ja</button><button class="n" data-ans="0" ${r?'disabled':''}>Nein</button></div>`;
+  return `<div class="quiz">
+  <div class="qtop"><span>${Q.exam?'Prüfung':Q.duel?'Duell':'Üben'} · ${esc(pl?pl.name:'')}</span><span>Frage ${Q.i+1} / ${n}${Q.exam?` · ${Math.floor((Date.now()-Q.start)/60000)} min`:''}</span></div>
+  <div class="prog"><i style="width:${Q.i/n*100}%"></i></div>
+  ${q.type!=='find'?`<div class="qsign">${svg(q.s)}</div>`:''}
+  <div class="qprompt">${q.prompt}</div>
+  ${body}
+  ${r&&!Q.exam?feedback(q,r):''}
+  ${!r?'<p class="small muted" style="text-align:center;margin-top:14px">Tastatur: 1–4 oder J/N</p>':''}
+  ${!r&&!Q.exam?`<div class="actions" style="justify-content:center"><button class="ghost" data-act="endq">Beenden</button></div>`:''}
+  </div>`;
+}
+function feedback(q,r){
+  const s=q.s;let right='';
+  if(!r.ok){if(q.type==='mc')right=`Richtig wäre: <b>${s.t}</b>`;else if(q.type==='find')right=`Richtig ist das grün markierte Zeichen.`;else right=`Richtig wäre: <b>${q.ans?'Ja':'Nein'}</b>`}
+  return `<div class="fb ${r.ok?'ok':'bad'}" id="fb"><div class="res">${r.ok?'Richtig!':'Leider falsch.'}</div>${right?`<p>${right}</p>`:''}${q.why?`<p>${q.why}</p>`:''}
+  <div class="fbs"><div>${svg(s)}</div><div><b>${num(s)} · ${s.t}</b><p>${s.m}</p></div></div>
+  <h4>Erklärung</h4><p>${s.e}</p><h4>Beispiel</h4><p>${s.b}</p>
+  <div class="actions"><button class="pri" data-act="next" id="nextb">${Q.i+1<Q.list.length?'Weiter':'Ergebnis anzeigen'} ↵</button></div></div>`;
+}
+function answer(v){
+  if(!Q||Q.done||Q.res[Q.i])return;
+  const q=Q.list[Q.i];let ok,pick=null;
+  if(q.type==='yn'){ok=(v===1)===q.ans;pick=v}else{pick=v;if(!q.opts[v])return;ok=q.opts[v].ok}
+  Q.res[Q.i]={ok,pick};
+  const pl=DB.profiles.find(x=>x.id===Q.player);if(pl)record(pl,q.s,ok);
+  if(Q.exam){next();return}
+  render();const fb=$('#fb');fb&&fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});const nb=$('#nextb');nb&&nb.focus({preventScroll:true});
+}
+function next(){if(!Q)return;if(Q.i+1<Q.list.length){Q.i++;render();window.scrollTo(0,0)}else finish()}
+function finish(){
+  const pl=DB.profiles.find(x=>x.id===Q.player);const n=Q.res.filter(Boolean).length,ok=Q.res.filter(r=>r&&r.ok).length;
+  const ses={t:Date.now(),m:Q.exam?'pruefung':Q.duel?'duell':Q.mode,n,ok,dur:Math.round((Date.now()-Q.start)/1000)};
+  if(Q.exam){let fp=0,five=0;Q.list.forEach((q,i)=>{if(!(Q.res[i]&&Q.res[i].ok)){const pt=CAT[q.s.k].p;fp+=pt;if(pt===5)five++}});ses.fp=fp;ses.pass=fp<=10&&five<2;Q.fp=fp;Q.five=five;Q.pass=ses.pass}
+  if(Q.duel){const d=Q.duel;d.r[Q.player]={ok,dur:ses.dur};
+    if(d.phase===0){if(pl&&n){pl.sessions.push(ses);pl.sessions=pl.sessions.slice(-200)}save();d.phase=1;Q.handover=true;Q.player=d.b;Q.i=0;Q.res=[];Q.list=d.set.map(q=>({...q}));render();return}
+    const ra=d.r[d.a],rb=d.r[d.b];const win=ra.ok>rb.ok||(ra.ok===rb.ok&&ra.dur<rb.dur)?d.a:rb.ok>ra.ok||(ra.ok===rb.ok&&rb.dur<ra.dur)?d.b:null;d.win=win;
+    ses.win=win===Q.player;const pa=DB.profiles.find(x=>x.id===d.a);if(pa){const last=pa.sessions[pa.sessions.length-1];if(last&&last.m==='duell')last.win=win===d.a}}
+  if(pl&&n){pl.sessions.push(ses);pl.sessions=pl.sessions.slice(-200);save()}
+  Q.done=true;render();window.scrollTo(0,0);
+}
+function wrongList(){const w=Q.list.map((q,i)=>[q,Q.res[i]]).filter(([q,r])=>!(r&&r.ok));
+  if(!w.length)return '<p>Keine Fehler – stark!</p>';
+  return `<div class="grid">${w.map(([q])=>`<div class="card"><div class="fbs"><div>${svg(q.s)}</div><div><b>${num(q.s)} · ${q.s.t}</b><p class="small">Frage: ${q.prompt}${q.type==='yn'?` – richtig: <b>${q.ans?'Ja':'Nein'}</b>`:''}</p><p>${q.s.m}</p>${q.why?`<p class="small">${q.why}</p>`:''}<p class="small muted">${q.s.e}</p><p class="small"><b>Beispiel:</b> ${q.s.b}</p></div></div></div>`).join('')}</div>`}
+function quizResult(){
+  const n=Q.list.length,ok=Q.res.filter(r=>r&&r.ok).length,pc=Math.round(ok/n*100);
+  return `<div class="band"><div class="wrap"><h1>${pc===100?'Perfekt!':pc>=80?'Sehr gut!':pc>=50?'Gut gemacht – weiter üben!':'Dranbleiben!'}</h1><div class="kpis"><div class="kpi"><b>${ok} / ${n}</b><span>richtig</span></div><div class="kpi"><b>${pc} %</b><span>Quote</span></div><div class="kpi"><b>${mastery(me())} %</b><span>Lernstand gesamt</span></div></div>
+  <div class="actions"><button class="red" data-act="again">Nochmal</button><button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler">Fehler üben</button><button class="pri" style="background:rgba(255,255,255,.15)" data-go="auswertung">Zur Auswertung</button></div></div></div>
+  <section><div class="wrap"><h2>Deine Fehler zum Nachlesen</h2>${wrongList()}</div></section>`;
+}
+function vPruefung(p){
+  const ex=p.sessions.filter(s=>s.m==='pruefung').slice(-5).reverse();
+  return `<section><div class="wrap"><h2>Prüfungssimulation</h2>
+  <p>30 Fragen aus allen Kategorien, gemischt aus Bedeutungs-, Ja/Nein-, Situations- und Zeichen-Fragen. Wie in der theoretischen Prüfung gibt es <b>Fehlerpunkte</b>: bestanden mit höchstens <b>10 Fehlerpunkten</b>, aber nicht, wenn zwei 5-Punkte-Fragen falsch sind. Erklärungen siehst du am Ende.</p>
+  <div class="grid g3" style="margin:14px 0">${Object.values(CAT).map(c=>`<div class="kpi"><b>${c.p}</b><span>Fehlerpunkte · ${c.n}</span></div>`).join('')}</div>
+  <div class="actions"><button class="red" data-act="exam">Prüfung starten</button></div>
+  <p class="small muted">Angelehnt an die amtliche Prüfung; die echte Prüfung enthält zusätzlich Fragen zu Technik, Gefahrenlehre und Umwelt.</p>
+  ${ex.length?`<h3 style="margin-top:24px">Deine letzten Prüfungen</h3><table class="stack"><thead><tr><th>Datum</th><th>Fehlerpunkte</th><th>Ergebnis</th><th>Dauer</th></tr></thead><tbody>${ex.map(s=>`<tr><td>${new Date(s.t).toLocaleDateString('de-DE')}</td><td>${s.fp}</td><td>${s.pass?'✅ bestanden':'❌ nicht bestanden'}</td><td>${Math.round(s.dur/60)} min</td></tr>`).join('')}</tbody></table>`:''}
+  </div></section>`;
+}
+function startExam(p){
+  const by={};for(const s of SIGNS)(by[s.k]=by[s.k]||[]).push(s);
+  const plan={gefahr:7,vorfahrt:6,gebot:5,verbot:7,richt:3,zusatz:2};
+  let list=[];for(const k in plan)list=list.concat(shuffle(by[k]).slice(0,plan[k]));
+  Q={list:shuffle(list).map(s=>makeQ('mix',s)),i:0,res:[],player:p.id,mode:'pruefung',exam:true,start:Date.now()};go('quiz');
+}
+function examResult(){
+  const n=Q.list.length,ok=Q.res.filter(r=>r&&r.ok).length;
+  return `<div class="band" style="background:${Q.pass?'var(--ok)':'var(--red)'}"><div class="wrap"><h1>${Q.pass?'Bestanden!':'Leider nicht bestanden'}</h1>
+  <p>${Q.pass?'Glückwunsch – so kann es in der echten Prüfung laufen.':Q.five>=2?'Zwei falsche 5-Punkte-Fragen (Vorfahrt) führen sofort zum Nichtbestehen.':'Mehr als 10 Fehlerpunkte. Schau dir die Fehler unten an.'}</p>
+  <div class="kpis"><div class="kpi"><b>${Q.fp}</b><span>Fehlerpunkte (max. 10)</span></div><div class="kpi"><b>${ok} / ${n}</b><span>richtig</span></div><div class="kpi"><b>${Math.round((Date.now()-Q.start)/60000)} min</b><span>Dauer</span></div></div>
+  <div class="actions"><button class="pri" style="background:#fff;color:#111" data-act="exam">Neue Prüfung</button><button class="pri" style="background:rgba(0,0,0,.2)" data-act="fehler">Fehler üben</button></div></div></div>
+  <section><div class="wrap"><h2>Auswertung der Fehler</h2>${wrongList()}</div></section>`;
+}
+function vDuell(p){
+  const others=DB.profiles.filter(x=>x.id!==p.id);
+  const ds=p.sessions.filter(s=>s.m==='duell');
+  return `<section><div class="wrap"><h2>Duell am selben Gerät</h2><p>Beide beantworten dieselben 10 Fragen nacheinander. Es gewinnt, wer mehr richtig hat – bei Gleichstand entscheidet die Zeit. Beide Ergebnisse fließen in den eigenen Lernstand ein.</p>
+  ${others.length?`<h4>Gegner wählen</h4><div class="plist">${others.map(o=>`<button class="pbtn" data-act="duel" data-id="${o.id}"><span class="av" style="background:${o.color}">${esc(o.name[0]||'?').toUpperCase()}</span><span><b>${esc(o.name)}</b><small>Lernstand ${mastery(o)} %</small></span></button>`).join('')}</div>`:'<p class="muted">Für ein Duell braucht es mindestens zwei Personen. Lege unter „Abmelden → Neue Person“ eine weitere Person an.</p>'}
+  ${ds.length?`<p style="margin-top:20px">Deine Duelle: <b>${ds.filter(s=>s.win).length}</b> gewonnen von ${ds.length}</p>`:''}
+  </div></section>`;
+}
+function startDuel(p,o){
+  const set=weightPick(null,SIGNS,10).map(s=>makeQ('mix',s));
+  Q={list:set.map(q=>({...q})),i:0,res:[],player:p.id,mode:'duell',start:Date.now(),duel:{a:p.id,b:o.id,set,phase:0,r:{}}};go('quiz');
+}
+function handover(){const b=DB.profiles.find(x=>x.id===Q.duel.b),a=DB.profiles.find(x=>x.id===Q.duel.a);
+  return `<div class="band"><div class="wrap" style="text-align:center"><h1>Wechsel!</h1><p style="margin:0 auto">${esc(a.name)} hat ${Q.duel.r[a.id].ok} von 10 richtig. Gib das Gerät jetzt an <b>${esc(b.name)}</b>.</p><div class="actions" style="justify-content:center"><button class="red" data-act="duelgo">${esc(b.name)}: Los geht's</button></div></div></div>`}
+function duelResult(){const d=Q.duel,a=DB.profiles.find(x=>x.id===d.a),b=DB.profiles.find(x=>x.id===d.b),ra=d.r[d.a],rb=d.r[d.b];
+  const w=d.win?DB.profiles.find(x=>x.id===d.win):null;
+  const row=(p,r)=>`<div class="card"><span class="av" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span> <b>${esc(p.name)}</b><div class="kpi" style="margin-top:10px"><b>${r.ok} / 10</b><span>richtig in ${r.dur} s</span></div></div>`;
+  return `<div class="band"><div class="wrap"><h1>${w?esc(w.name)+' gewinnt!':'Unentschieden!'}</h1><div class="grid g2">${row(a,ra)}${row(b,rb)}</div>
+  <div class="actions"><button class="red" data-act="duel" data-id="${d.b}">Revanche</button><button class="pri" style="background:#fff;color:var(--blue)" data-go="vergleich">Zum Vergleich</button></div></div></div>`}
+function vZeichen(p){
+  const q=katQ.trim().toLowerCase();
+  const list=SIGNS.filter(s=>(katC==='alle'||s.k===katC)&&(!q||(s.n+' '+s.t+' '+s.m).toLowerCase().includes(q)));
+  return `<section><div class="wrap"><h2>Alle Verkehrszeichen</h2>
+  <label for="ksearch">Suchen (Nummer oder Begriff)</label><input id="ksearch" type="search" value="${esc(katQ)}" placeholder="z. B. 206, Parken, Kinder">
+  <div class="chips" style="margin:12px 0 18px"><button class="chip ${katC==='alle'?'on':''}" data-kc="alle">Alle (${SIGNS.length})</button>${Object.entries(CAT).map(([k,c])=>`<button class="chip ${katC===k?'on':''}" data-kc="${k}">${c.n}</button>`).join('')}</div>
+  <div class="cat">${list.map(s=>`<button class="tile" data-act="detail" data-n="${s.n}">${svg(s)}<small>${num(s)}</small>${s.t}${p&&p.st[s.n]?`<small>${'●'.repeat(box(p,s))}${'○'.repeat(5-box(p,s))}</small>`:''}</button>`).join('')||'<p>Nichts gefunden.</p>'}</div>
+  </div></section>`;
+}
+function detail(n){const s=BYN[n],p=me();if(!s)return;const st=p&&p.st[s.n];
+  modal(`<button class="x" data-act="close" aria-label="Schließen">✕</button><div class="dsign">${svg(s)}</div><p class="muted" style="text-align:center;margin:0">${num(s)} · ${CAT[s.k].n}</p><h2 style="text-align:center">${s.t}</h2>
+  <p><b>${s.m}</b></p><h4>Erklärung</h4><p>${s.e}</p><h4>Beispiel</h4><p>${s.b}</p>
+  ${s.q.length?`<h4>Typische Prüfungsfragen</h4>${s.q.map(q=>`<p>${q[0]} <b>${q[1]?'Ja':'Nein'}</b>${q[2]?` – <span class="muted">${q[2]}</span>`:''}</p>`).join('')}`:''}
+  ${st?`<p class="small muted">Dein Stand: ${st.r}× richtig, ${st.w}× falsch · Lernstufe ${box(p,s)} von 5</p>`:''}
+  <div class="actions"><button class="pri" data-act="close">Schließen</button></div>`)}
+const BADGES=[
+ ['Erste Schritte','10 Fragen beantwortet',p=>p.ans>=10],['Fleißig','100 Fragen beantwortet',p=>p.ans>=100],['Ausdauernd','500 Fragen beantwortet',p=>p.ans>=500],
+ ['Dranbleiber','3 Tage in Folge geübt',p=>p.streak.n>=3],['Wochenserie','7 Tage in Folge geübt',p=>p.streak.n>=7],
+ ['Fehlerfrei','Ein Quiz mit 10+ Fragen ohne Fehler',p=>p.sessions.some(s=>s.n>=10&&s.ok===s.n&&s.m!=='pruefung')],
+ ['Prüfungsreif','Eine Prüfungssimulation bestanden',p=>p.sessions.some(s=>s.m==='pruefung'&&s.pass)],['Null Fehler','Prüfung mit 0 Fehlerpunkten',p=>p.sessions.some(s=>s.m==='pruefung'&&s.fp===0)],
+ ['Alles gesehen','Jedes Zeichen mindestens einmal beantwortet',p=>SIGNS.every(s=>p.st[s.n])],
+ ['Gefahren-Profi','Alle Gefahrzeichen sicher (Stufe 3+)',p=>SIGNS.filter(s=>s.k==='gefahr').every(s=>box(p,s)>=3)],
+ ['Vorfahrt-Profi','Alle Vorfahrtzeichen sicher',p=>SIGNS.filter(s=>s.k==='vorfahrt').every(s=>box(p,s)>=3)],
+ ['Zeichen-Meister','Alle Zeichen sicher',p=>SIGNS.every(s=>box(p,s)>=3)],['Duell-Sieger','Ein Duell gewonnen',p=>p.sessions.some(s=>s.m==='duell'&&s.win)]];
+const LV=['nicht geübt','Stufe 1 – neu/falsch','Stufe 2','Stufe 3 – sicher','Stufe 4','Stufe 5 – gemeistert'];
+const LVC=['var(--line)','#e0453a','#f0a030','#c8c42c','#62b04a','#178a4c'];
+function vAuswertung(p){
+  const ses=p.sessions.slice(-30),dist=[0,0,0,0,0,0];SIGNS.forEach(s=>dist[box(p,s)]++);
+  const ex=p.sessions.filter(s=>s.m==='pruefung'),weak=weakest(p,8);
+  return `<div class="band"><div class="wrap"><h1>Auswertung für ${esc(p.name)}</h1>
+  <div class="kpis"><div class="kpi"><b>${mastery(p)} %</b><span>Lernstand</span></div><div class="kpi"><b>${p.ans}</b><span>Antworten</span></div><div class="kpi"><b>${quote(p)} %</b><span>Trefferquote</span></div><div class="kpi"><b>${mastered(p)}/${SIGNS.length}</b><span>Zeichen sicher</span></div><div class="kpi"><b>${ex.filter(s=>s.pass).length}/${ex.length}</b><span>Prüfungen bestanden</span></div><div class="kpi"><b>${streakNow(p)}</b><span>Tage in Folge</span></div></div></div></div>
+  <section><div class="wrap grid g2">
+  <div class="card"><h3>Trefferquote je Kategorie</h3>${Object.entries(CAT).map(([k,c])=>{const q=catQuote(p,k);return `<div class="row"><span>${c.n}</span><div class="bar"><i style="width:${q??0}%;background:${c.c}"></i></div><em>${q===null?'–':q+' %'}</em></div>`}).join('')}</div>
+  <div class="card"><h3>Lernstufen</h3><p class="small muted">Richtige Antwort = eine Stufe höher, falsche = zurück auf Stufe 1.</p>${dist.map((d,i)=>`<div class="row"><span>${LV[i]}</span><div class="bar"><i style="width:${d/SIGNS.length*100}%;background:${LVC[i]}"></i></div><em>${d}</em></div>`).join('')}</div>
+  <div class="card"><h3>Verlauf (letzte ${ses.length} Runden)</h3>${ses.length?`<div class="hist">${ses.map(s=>`<i class="${s.m==='pruefung'?'ex':''}" style="height:${Math.max(3,s.ok/s.n*100)}%" title="${new Date(s.t).toLocaleString('de-DE')}: ${s.ok}/${s.n}"></i>`).join('')}</div><div class="legend"><span style="--c:var(--blue)">Übung/Duell</span><span style="--c:var(--red)">Prüfung</span><span>Balkenhöhe = Anteil richtig</span></div>`:'<p class="muted">Noch keine Runden gespielt.</p>'}</div>
+  <div class="card"><h3>Schwächste Zeichen</h3>${weak.length?`<div class="grid">${weak.map(s=>`<button class="pbtn" data-act="detail" data-n="${s.n}"><span style="width:44px;flex:none">${svg(s)}</span><span><b>${s.t}</b><small>${p.st[s.n].w}× falsch, ${p.st[s.n].r}× richtig</small></span></button>`).join('')}</div><div class="actions"><button class="red" data-act="fehler">Diese Zeichen üben</button></div>`:'<p class="muted">Noch keine Fehler – sehr gut!</p>'}</div>
+  </div>
+  <div class="wrap" style="margin-top:14px"><div class="card"><h3>Lernlandkarte aller Zeichen</h3><div class="map">${SIGNS.map(s=>`<div class="lv${box(p,s)}" title="${s.t}: ${LV[box(p,s)]}" data-act="detail" data-n="${s.n}" role="button" tabindex="0">${svg(s)}</div>`).join('')}</div>
+  <div class="legend">${LV.map((l,i)=>`<span style="--c:${LVC[i]}">${l}</span>`).join('')}</div></div></div>
+  <div class="wrap" style="margin-top:14px"><div class="card"><h3>Abzeichen</h3><div class="badges">${BADGES.map(([n,d,f])=>`<div class="badge ${f(p)?'on':''}"><b>${f(p)?'★ ':''}${n}</b>${d}</div>`).join('')}</div></div></div>
+  </section>`;
+}
+function vVergleich(p){
+  const ps=DB.profiles.slice().sort((a,b)=>mastery(b)-mastery(a)||quote(b)-quote(a));
+  if(!cmpA||!DB.profiles.some(x=>x.id===cmpA))cmpA=p.id;
+  if(!cmpB||!DB.profiles.some(x=>x.id===cmpB)||cmpB===cmpA)cmpB=(ps.find(x=>x.id!==cmpA)||{}).id||null;
+  const A=DB.profiles.find(x=>x.id===cmpA),Bp=DB.profiles.find(x=>x.id===cmpB);
+  const opt=sel=>DB.profiles.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+  const cmpRow=(l,a,b,max=100,suf=' %')=>`<div class="cmp"><div class="l"><div class="bar"><i style="width:${max?Math.min(100,(a||0)/max*100):0}%;background:${A.color}"></i></div></div><span>${l}<br><small>${a??'–'}${a!=null?suf:''} : ${b??'–'}${b!=null?suf:''}</small></span><div><div class="bar"><i style="width:${max?Math.min(100,(b||0)/max*100):0}%;background:${Bp.color}"></i></div></div></div>`;
+  const mx=Math.max(1,...DB.profiles.map(x=>x.ans));
+  return `<section><div class="wrap"><h2>Rangliste auf diesem Gerät</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Name</th><th>Lernstand</th><th>Quote</th><th>Antworten</th><th>Beste Prüfung</th><th>Serie</th></tr></thead><tbody>
+  ${ps.map((x,i)=>`<tr${x.id===p.id?' style="font-weight:700"':''}><td>${i+1}</td><td><span class="av" style="background:${x.color};width:26px;height:26px;font-size:13px">${esc(x.name[0]||'?').toUpperCase()}</span> ${esc(x.name)}</td><td>${mastery(x)} %</td><td>${quote(x)} %</td><td>${x.ans}</td><td>${bestExam(x)===null?'–':bestExam(x)+' FP'}</td><td>${streakNow(x)} Tage</td></tr>`).join('')}
+  </tbody></table></div>
+  ${Bp?`<h2 style="margin-top:30px">Direktvergleich</h2><div class="grid g2" style="max-width:640px"><div><label for="ca">Person A</label><select id="ca">${opt(cmpA)}</select></div><div><label for="cb">Person B</label><select id="cb">${opt(cmpB)}</select></div></div>
+  <div class="card" style="margin-top:14px">${cmpRow('Lernstand',mastery(A),mastery(Bp))}${cmpRow('Trefferquote',quote(A),quote(Bp))}${cmpRow('Antworten',A.ans,Bp.ans,mx,'')}${Object.entries(CAT).map(([k,c])=>cmpRow(c.n,catQuote(A,k),catQuote(Bp,k))).join('')}
+  <div class="legend"><span style="--c:${A.color}">${esc(A.name)}</span><span style="--c:${Bp.color}">${esc(Bp.name)}</span></div></div>`:'<p class="muted" style="margin-top:20px">Lege eine weitere Person an, um euch direkt zu vergleichen.</p>'}
+  <div id="online"></div>
+  </div></section>`;
+}
+function vProfil(p){
+  return `<section><div class="wrap"><h2>Profil & Einstellungen</h2><div class="grid g2">
+  <div class="card"><h3>${esc(p.name)}</h3><p>Klasse ${esc(p.klasse)} · seit ${new Date(p.created).toLocaleDateString('de-DE')}${p.pin?' · mit PIN':''}</p><div class="actions"><button class="pri" data-act="editp">Bearbeiten</button></div>
+  <label for="goal">Tagesziel (Fragen pro Tag)</label><select id="goal">${[10,20,30,50,100].map(n=>`<option ${p.goal===n?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="card"><h3>Daten sichern & übertragen</h3><p class="small">Kopiere alle Profile als Text und füge sie auf einem anderen Gerät unter „Daten importieren“ ein.</p><div class="actions"><button class="pri" data-act="export">Export kopieren</button><button data-act="import">Daten importieren</button></div></div>
+  <div class="card"><h3>Neu anfangen</h3><p class="small">Setzt nur deinen Lernstand zurück. Das Profil bleibt erhalten.</p><div class="actions"><button class="ghost" data-act="resetp">Lernstand zurücksetzen</button><button class="red" data-act="delp">Profil löschen</button></div></div>
+  </div></div></section>`;
+}
+
+/* ---------- Online-Rangliste (nur im geteilten Artefakt) ---------- */
+let dbp=null,uid=null,board=null;
+async function initOnline(){try{if(!window.claude||!claude.use)return;const db=await claude.use('db');if(!db)return;dbp=db;const u=await claude.use('user');uid=u?await u.id():null;if(view==='vergleich')loadBoard()}catch(e){}}
+async function loadBoard(){const el=$('#online');if(!el||!dbp)return;
+  el.innerHTML='<h2 style="margin-top:30px">Online-Rangliste</h2><p class="muted">Lädt …</p>';
+  try{const t=setTimeout(()=>{if(!board){const e=$('#online p');e&&(e.textContent='Rangliste gerade nicht erreichbar.')}},10000);
+    const snap=await dbp.collection('board').get();clearTimeout(t);board=snap.docs.map(d=>d.data()).filter(x=>x&&typeof x.name==='string');drawBoard()}catch(e){el.innerHTML=''}}
+function drawBoard(){const el=$('#online');if(!el)return;const p=me();const rows=(board||[]).slice().sort((a,b)=>(+b.pct||0)-(+a.pct||0)).slice(0,50);
+  el.innerHTML=`<h2 style="margin-top:30px">Online-Rangliste</h2><p class="small muted">Alle, mit denen diese Seite geteilt ist, sehen hier Name, Klasse und Lernstand. Geteilt wird nur, was du mit dem Knopf freigibst.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Name</th><th>Klasse</th><th>Lernstand</th><th>Quote</th><th>Beste Prüfung</th></tr></thead><tbody id="bt"></tbody></table></div>
+  <div class="actions">${uid?'<button class="pri" data-act="share">Meinen Stand teilen</button>':''}</div>`;
+  const tb=$('#bt');rows.forEach((r,i)=>{const tr=document.createElement('tr');[i+1,r.name,r.klasse,(+r.pct||0)+' %',(+r.quote||0)+' %',r.best==null?'–':r.best+' FP'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+  if(!rows.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="6" class="muted">Noch niemand hat seinen Stand geteilt.</td>';tb.appendChild(tr)}}
+async function shareBoard(){const p=me();if(!dbp||!uid||!p)return;try{await dbp.doc('board/'+uid).set({name:p.name.slice(0,30),klasse:p.klasse,pct:mastery(p),quote:quote(p),best:bestExam(p),t:Date.now()});toast('Dein Stand ist jetzt in der Online-Rangliste.');board=null;loadBoard()}catch(e){toast('Teilen nicht möglich (fehlende Berechtigung).')}}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const pf=e.target.closest('[data-pref]');if(pf){const k=pf.dataset.pref;prefs[k]=k==='n'?+pf.dataset.v:pf.dataset.v;render();return}
+  const kc=e.target.closest('[data-kc]');if(kc){katC=kc.dataset.kc;render();return}
+  const an=e.target.closest('[data-ans]');if(an&&!an.disabled){answer(+an.dataset.ans);return}
+  const col=e.target.closest('[data-col]');if(col){document.querySelectorAll('#fc button').forEach(b=>b.classList.toggle('on',b===col));return}
+  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,p=me();
+  ({
+   close:closeModal,
+   abort:()=>{closeModal();Q=null;go(a.dataset.to)},
+   newp:()=>modal(newPForm()),
+   editp:()=>modal(newPForm(p)),
+   login:()=>{const x=DB.profiles.find(y=>y.id===a.dataset.id);if(!x)return;if(!x.pin){setCur(x.id);go('start');return}
+     modal(`<button class="x" data-act="close" aria-label="Schließen">✕</button><h3>PIN für ${esc(x.name)}</h3><form id="pinf" data-id="${x.id}" data-for="login"><input id="pinin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p id="pinerr" class="small" style="color:var(--bad)"></p><div class="actions"><button class="pri" type="submit">Anmelden</button></div></form>`)},
+   logout:()=>{Q=null;setCur(null);view='personen';render()},
+   quick:()=>startQuiz(p,{mode:'mix',cat:'alle',n:10}),
+   fehler:()=>{prefs={mode:'fehler',cat:'alle',n:20};if(poolFor(p,prefs).length)startQuiz(p,prefs);else go('ueben')},
+   startq:()=>startQuiz(p,prefs),
+   again:()=>startQuiz(p,{...prefs,mode:Q&&Q.mode&&Q.mode!=='pruefung'?Q.mode:'mix'}),
+   next,
+   endq:()=>{if(Q&&Q.res.some(Boolean)){Q.list=Q.list.slice(0,Q.res.length);finish()}else{Q=null;go('ueben')}},
+   exam:()=>startExam(p),
+   detail:()=>detail(a.dataset.n),
+   duel:()=>{const o=DB.profiles.find(y=>y.id===a.dataset.id);if(!o)return;if(!o.pin){startDuel(p,o);return}
+     modal(`<button class="x" data-act="close" aria-label="Schließen">✕</button><h3>${esc(o.name)}: PIN eingeben</h3><form id="pinf" data-id="${o.id}" data-for="duel"><input id="pinin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p id="pinerr" class="small" style="color:var(--bad)"></p><div class="actions"><button class="pri" type="submit">Duell starten</button></div></form>`)},
+   duelgo:()=>{Q.handover=false;Q.start=Date.now();render()},
+   export:async()=>{const t=JSON.stringify(DB);try{await navigator.clipboard.writeText(t);toast('Daten kopiert – auf dem anderen Gerät unter „Daten importieren“ einfügen.')}catch(err){modal(`<button class="x" data-act="close">✕</button><h3>Export</h3><p>Markiere den Text und kopiere ihn:</p><textarea readonly>${esc(t)}</textarea>`)}},
+   import:()=>modal(`<button class="x" data-act="close" aria-label="Schließen">✕</button><h3>Daten importieren</h3><p class="small">Füge den exportierten Text ein. Profile mit gleicher Kennung werden ersetzt, andere bleiben erhalten.</p><form id="impf"><textarea id="impt" aria-label="Exportierte Daten"></textarea><div class="actions"><button class="pri" type="submit">Importieren</button></div></form>`),
+   resetp:()=>modal(`<h3>Lernstand von ${esc(p.name)} zurücksetzen?</h3><p>Antworten, Lernstufen und Verlauf werden gelöscht.</p><div class="actions"><button class="red" data-act="resetok">Zurücksetzen</button><button data-act="close">Abbrechen</button></div>`),
+   resetok:()=>{Object.assign(p,{ans:0,ok:0,box:{},st:{},sessions:[],streak:{last:'',n:0},today:{d:'',n:0}});save();closeModal();toast('Lernstand zurückgesetzt.');render()},
+   delp:()=>modal(`<h3>Profil „${esc(p.name)}“ löschen?</h3><p>Das kann nicht rückgängig gemacht werden.</p><div class="actions"><button class="red" data-act="delok">Endgültig löschen</button><button data-act="close">Abbrechen</button></div>`),
+   delok:()=>{DB.profiles=DB.profiles.filter(x=>x.id!==p.id);save();closeModal();setCur(null);view='personen';render()},
+   share:shareBoard
+  }[act]||(()=>{}))();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#modal').innerHTML){closeModal();return}
+  if(e.target.closest('input,textarea,select')||$('#modal').innerHTML)return;
+  if(e.target.matches('[data-act="detail"][role="button"]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();detail(e.target.dataset.n);return}
+  if(view!=='quiz'||!Q||Q.done||Q.handover)return;
+  const q=Q.list[Q.i],r=Q.res[Q.i];
+  if(r){if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();next()}return}
+  if(q.type==='yn'){if(/^[jy]$/i.test(e.key))answer(1);else if(/^n$/i.test(e.key))answer(0)}
+  else if(/^[1-4]$/.test(e.key))answer(+e.key-1);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='pform'){const name=$('#fn').value.trim();if(!name)return;const pin=$('#fp').value.trim();if(pin&&!/^\d{4}$/.test(pin)){toast('Die PIN muss aus 4 Ziffern bestehen.');return}
+    const color=($('#fc .on')||{}).dataset?.col||COLORS[0],klasse=$('#fk').value,p=me();
+    const editing=p&&$('.dlg h3').textContent.startsWith('Profil');
+    if(editing){p.name=name;p.klasse=klasse;p.color=color;if(pin)p.pin=hash(pin);if($('#fpx')&&$('#fpx').checked)p.pin=''}
+    else{if(DB.profiles.length>=30){toast('Maximal 30 Personen.');return}const np=newProfile(name,klasse,color,pin);DB.profiles.push(np);setCur(np.id);view='start'}
+    save();closeModal();render();return}
+  if(f.id==='pinf'){const x=DB.profiles.find(y=>y.id===f.dataset.id);if(!x)return;if(hash($('#pinin').value.trim())!==x.pin){$('#pinerr').textContent='PIN falsch.';$('#pinin').value='';return}
+    closeModal();if(f.dataset.for==='login'){setCur(x.id);go('start')}else startDuel(me(),x);return}
+  if(f.id==='impf'){try{const d=JSON.parse($('#impt').value);if(!d||!Array.isArray(d.profiles))throw 0;let n=0;
+    for(const p of d.profiles){if(!p||typeof p.id!=='string'||typeof p.name!=='string')continue;const np=Object.assign(newProfile('', 'B', COLORS[0], ''),p);np.name=String(np.name).slice(0,30);np.color=COLORS.includes(np.color)?np.color:COLORS[0];const i=DB.profiles.findIndex(x=>x.id===np.id);if(i>=0)DB.profiles[i]=np;else DB.profiles.push(np);n++}
+    save();closeModal();toast(n+' Profil(e) importiert.');render()}catch(err){toast('Das sieht nicht nach einem gültigen Export aus.')}}
+});
+document.addEventListener('input',e=>{if(e.target.id==='ksearch'){katQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('#ksearch');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='goal'){const p=me();p.goal=+e.target.value;save();toast('Tagesziel gespeichert.')}
+  if(e.target.id==='ca'){cmpA=e.target.value;render()}if(e.target.id==='cb'){cmpB=e.target.value;render()}
+});
+function fromHash(){const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)){view=h;render()}}
+window.addEventListener('hashchange',fromHash);
+const h0=location.hash.slice(1);if(NAV.some(n=>n[0]===h0))view=h0;
+render();
+initOnline();
+}
+</script>
+</body>
+</html>
