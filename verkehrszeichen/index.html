@@ -168,7 +168,7 @@ nav button{min-height:40px;padding:6px 10px}
 .band .actions{margin-top:10px;gap:8px}.band .actions button{flex:1 1 auto;min-height:44px;padding:8px 12px}
 .tdz .fbs{grid-template-columns:56px minmax(0,1fr);margin:4px 0}.tdz h3{font-size:18px;margin:0}.tdz{padding:12px}.tdz .ghost{display:none}.tdz p{margin:0}
 .mshow{display:inline-flex!important}.mshowb{display:block!important}
-body.inquiz .quiz.hascmp .qsign,.quiz.hascmp .opts,.quiz.hascmp .sopts{display:none}
+body.inquiz .quiz.hascmp .qsign,.quiz.hascmp .opts,.quiz.hascmp .sopts,body.inquiz .quiz.ovw .qsign,.quiz.ovw .opts,.quiz.ovw .sopts{display:none}.oi{grid-template-columns:36px minmax(0,1fr);font-size:12.5px;padding:3px 8px;line-height:1.25}.olist{gap:4px}.fb .actions .back{width:auto;flex:none}.fb .actions{flex-wrap:nowrap}
 .cmp2{gap:6px;margin:4px 0}.ct{padding:6px 8px;font-size:12.5px}.ct b{font-size:13.5px}.cts{width:52px;margin:2px 0}
 .wall{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.wall svg:nth-child(n+6){display:none}
 section{padding:14px 0}h2{font-size:24px}h4{margin:.6em 0 .2em}
@@ -188,6 +188,11 @@ section p{font-size:15px}
 .ct.good{border-color:var(--ok)}.ct.wrong{border-color:var(--bad)}.ct small{color:var(--mut);font-size:13px}.ct b{font-size:15px}
 .cts{width:72px;margin:4px 0}
 @media(max-width:600px) and (min-height:650px){.cts{width:76px!important}}
+.goal.lv{grid-template-columns:auto minmax(0,1fr)}.goal.lv small{grid-column:1/-1;margin-top:-8px;color:#cfe0f3;font-size:13px}
+.lvup{background:var(--yel);color:#111;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.olist{display:grid;gap:6px;margin:6px 0}.oi{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.3}
+.oi.good{border-color:var(--ok)}.oi.wrong{border-color:var(--bad)}.oi small{color:var(--mut)}
+.fb.ov{background:var(--bg2);border-color:var(--blue)}
 .mshow{display:none}.mshowb{display:none}
 @media (prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .4s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.who .nm{display:none}}
@@ -395,8 +400,9 @@ const catQuote=(p,k)=>{let r=0,w=0;for(const s of SIGNS)if(s.k===k&&p.st[s.n]){r
 const bestExam=p=>{const e=p.sessions.filter(s=>s.m==='pruefung');return e.length?Math.min(...e.map(s=>s.fp)):null};
 const streakNow=p=>{const t=day(),y=day(new Date(Date.now()-864e5));return(p.streak.last===t||p.streak.last===y)?p.streak.n:0};
 
-function record(p,s,ok){
+function record(p,s,ok,o){
   p.ans++;if(ok)p.ok++;
+  if(!ok&&o&&o!==s){p.conf=p.conf||{};for(const[a,b]of[[s.n,o.n],[o.n,s.n]]){const c=p.conf[a]||(p.conf[a]={});c[b]=(c[b]||0)+1}}
   const st=p.st[s.n]||(p.st[s.n]={r:0,w:0,last:0});ok?st.r++:st.w++;st.last=Date.now();
   p.box[s.n]=ok?Math.min(5,(p.box[s.n]||0)+1):1;
   const t=day();
@@ -407,20 +413,42 @@ function record(p,s,ok){
 }
 
 /* ---------- Fragen ---------- */
-function weightPick(p,pool,n){
-  const w=pool.map(s=>{const b=p?box(p,s):0;const seen=p&&p.st[s.n];return seen?(6-b)**2+1:20});
+function weightPick(p,pool,n,wf){
+  const w=pool.map(wf||(s=>{const b=p?box(p,s):0;const seen=p&&p.st[s.n];return seen?(6-b)**2+1:20}));
   const out=[];const idx=pool.map((_,i)=>i);
   while(out.length<n&&idx.length){let tot=idx.reduce((a,i)=>a+w[i],0),r=Math.random()*tot,k=0;for(;k<idx.length;k++){r-=w[idx[k]];if(r<=0)break}k=Math.min(k,idx.length-1);out.push(pool[idx[k]]);idx.splice(k,1)}
   return out;
 }
-function distract(s,n){let same=SIGNS.filter(x=>x!==s&&x.k===s.k);if(same.length<n)same=same.concat(SIGNS.filter(x=>x!==s&&x.k!==s.k));return shuffle(same).slice(0,n)}
-function makeQ(type,s){
-  if(type==='mix')type=pick(s.q.length?['mc','mc','yn','sit','find']:['mc','mc','yn','find']);
+/* Level: 1 = jedes Zeichen einmal richtig, 2 = Wiederholen & Festigen (alle Zeichen Stufe 3+), 3 = geschafft */
+const solvedOnce=(p,s)=>!!(p.st[s.n]&&p.st[s.n].r>0);
+const solved=p=>SIGNS.filter(s=>solvedOnce(p,s)).length;
+const level=p=>solved(p)<SIGNS.length?1:mastered(p)<SIGNS.length?2:3;
+function levelPick(p,pool,n){
+  const open=pool.filter(s=>!solvedOnce(p,s));
+  if(open.length){/* Level 1: nur noch nicht richtig beantwortete Zeichen – zuerst die bisher falschen */
+    const wrong=shuffle(open.filter(s=>p.st[s.n])),fresh=shuffle(open.filter(s=>!p.st[s.n]));
+    return shuffle(wrong.concat(fresh).slice(0,n));
+  }
+  /* Level 2: Wiederholung – schwache und oft falsche Zeichen häufiger, zuletzt richtige erst später */
+  const recent=new Set(p.lastOk||[]);let cand=pool.filter(s=>!recent.has(s.n));if(cand.length<Math.min(n,pool.length))cand=pool;
+  const now=Date.now();
+  return weightPick(p,cand,n,s=>{const st=p.st[s.n]||{r:0,w:0,last:0},b=box(p,s),days=(now-(st.last||0))/864e5;return(6-b)**2*(1+2*st.w)+Math.min(days,14)*3+1});
+}
+function distract(s,n,p){
+  let out=[];
+  const c=p&&p.conf&&p.conf[s.n];
+  if(c)out=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>BYN[e[0]]).filter(Boolean).slice(0,n);
+  let same=shuffle(SIGNS.filter(x=>x!==s&&x.k===s.k&&!out.includes(x)));if(same.length+out.length<n)same=same.concat(shuffle(SIGNS.filter(x=>x!==s&&x.k!==s.k)));
+  return out.concat(same).slice(0,n);
+}
+function makeQ(type,s,p){
+  if(type==='mix'){const hard=p&&p.st[s.n]&&p.st[s.n].w>0;
+    type=pick(hard?(s.q.length?['find','sit','sit','mc','yn']:['find','find','mc','yn']):(s.q.length?['mc','mc','yn','sit','find']:['mc','mc','yn','find']))}
   if(type==='sit'&&!s.q.length)type='yn';
-  if(type==='mc'){const o=shuffle([s,...distract(s,3)]);return{type,s,prompt:'Was bedeutet dieses Zeichen?',opts:o.map(x=>({label:x.t,ok:x===s,sign:x}))}}
-  if(type==='find'){const o=shuffle([s,...distract(s,3)]);return{type,s,prompt:`Welches Zeichen bedeutet „${s.t}“?`,opts:o.map(x=>({sign:x,ok:x===s}))}}
+  if(type==='mc'){const o=shuffle([s,...distract(s,3,p)]);return{type,s,prompt:'Was bedeutet dieses Zeichen?',opts:o.map(x=>({label:x.t,ok:x===s,sign:x}))}}
+  if(type==='find'){const o=shuffle([s,...distract(s,3,p)]);return{type,s,prompt:`Welches Zeichen bedeutet „${s.t}“?`,opts:o.map(x=>({sign:x,ok:x===s}))}}
   if(type==='sit'){const q=pick(s.q);return{type:'yn',s,prompt:q[0],ans:!!q[1],why:q[2]}}
-  const truth=Math.random()<.5,o=truth?s:distract(s,1)[0];
+  const truth=Math.random()<.5,o=truth?s:distract(s,1,p)[0];
   return{type:'yn',s,prompt:`Bedeutet dieses Zeichen „${o.t}“?`,ans:truth,other:truth?null:o};
 }
 
@@ -477,25 +505,33 @@ function newPForm(p){
   <p class="small muted">Die PIN ist ein einfacher Schutz gegen Verwechslungen, keine sichere Verschlüsselung.</p>
   <div class="actions"><button class="pri" type="submit">${p?'Speichern':'Anlegen & loslegen'}</button><button type="button" data-act="close">Abbrechen</button></div></form>`;
 }
+function lvlRow(p){
+  const L=level(p);
+  if(L===1)return `<div class="goal lv"><span>Level 1 · ${solved(p)} / ${SIGNS.length}</span><div class="bar"><i style="width:${solved(p)/SIGNS.length*100}%"></i></div><small>Jedes Zeichen einmal richtig beantworten</small></div>`;
+  if(L===2)return `<div class="goal lv"><span>Level 2 · ${mastered(p)} / ${SIGNS.length}</span><div class="bar"><i style="width:${mastered(p)/SIGNS.length*100}%"></i></div><small>Wiederholen: jedes Zeichen 3× in Folge richtig</small></div>`;
+  return `<div class="goal lv"><span>Alle Level geschafft 🏆</span><div class="bar"><i style="width:100%"></i></div><small>Wiederholen hält dein Wissen frisch</small></div>`;
+}
 function vStart(p){
   const sd=SIGNS[(new Date().getDate()*7+new Date().getMonth()*31)%SIGNS.length];
   const g=p.today.d===day()?p.today.n:0,hasF=Object.values(p.st).some(x=>x.w);
   return `<div class="band"><div class="wrap home">
   <h1>Hallo ${esc(p.name)}!</h1>
   <div class="kpis"><div class="kpi"><b>${mastery(p)} %</b><span>gelernt</span></div><div class="kpi"><b>${quote(p)} %</b><span>richtig</span></div><div class="kpi"><b>${streakNow(p)}</b><span>Tage in Folge</span></div></div>
+  ${lvlRow(p)}
   <div class="goal"><span>Heute ${Math.min(g,p.goal)} / ${p.goal}</span><div class="bar"><i style="width:${Math.min(100,g/p.goal*100)}%"></i></div></div>
-  <div class="actions"><button class="red big" data-act="quick">Quiz starten</button>${hasF?'<button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler">Fehler üben</button>':''}<button class="pri" style="background:rgba(255,255,255,.16)" data-go="pruefung">Prüfung</button></div>
+  <div class="actions"><button class="red big" data-act="quick">Quiz starten</button>${hasF?'<button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler">Fehler üben</button>':''}<button class="pri" style="background:rgba(255,255,255,.16)" data-act="runde">Komplett-Runde</button><button class="pri" style="background:rgba(255,255,255,.16)" data-go="pruefung">Prüfung</button></div>
   </div></div>
   <section><div class="wrap"><button class="card tdz" data-act="detail" data-n="${sd.n}"><span class="tdzs">${svg(sd)}</span><span><small class="muted">Zeichen des Tages</small><b>${sd.t}</b></span></button></div></section>`;
 }
 function weakest(p,n){return SIGNS.filter(s=>p.st[s.n]&&p.st[s.n].w).sort((a,b)=>(p.st[b.n].w-p.st[b.n].r*.5)-(p.st[a.n].w-p.st[a.n].r*.5)||box(p,a)-box(p,b)).slice(0,n)}
-const MODES=[['mix','Gemischt'],['mc','Bedeutung wählen'],['yn','Ja / Nein'],['sit','Situationen'],['find','Zeichen finden'],['fehler','Fehlertraining']];
+const MODES=[['mix','Gemischt'],['mc','Bedeutung wählen'],['yn','Ja / Nein'],['sit','Situationen'],['find','Zeichen finden'],['fehler','Fehlertraining'],['runde','Komplett-Runde']];
 function vUeben(p){
   const pool=poolFor(p,prefs);
   return `<section><div class="wrap"><h2>Üben</h2><p class="muted">Nach jeder Antwort siehst du, ob sie richtig war – mit Erklärung und Beispiel. Zeichen, die du oft falsch hast, kommen häufiger dran.</p>
+  <p class="small"><b>Level 1:</b> Es kommen nur Zeichen, die du noch nie richtig beantwortet hast. <b>Level 2:</b> Wiederholen – deine Fehler und Verwechslungen kommen gezielt öfter dran.</p>
   <h4>Fragetyp</h4><div class="chips">${MODES.map(([k,l])=>`<button class="chip ${prefs.mode===k?'on':''}" data-pref="mode" data-v="${k}">${l}</button>`).join('')}</div>
   <h4>Kategorie</h4><div class="chips"><button class="chip ${prefs.cat==='alle'?'on':''}" data-pref="cat" data-v="alle">Alle</button>${Object.entries(CAT).map(([k,c])=>`<button class="chip ${prefs.cat===k?'on':''}" data-pref="cat" data-v="${k}">${c.n}</button>`).join('')}</div>
-  <h4>Anzahl Fragen</h4><div class="chips">${[10,20,30].map(n=>`<button class="chip ${prefs.n===n?'on':''}" data-pref="n" data-v="${n}">${n}</button>`).join('')}<button class="chip ${prefs.n===999?'on':''}" data-pref="n" data-v="999">Alle (${pool.length})</button></div>
+  ${prefs.mode==='runde'?'<p class="small"><b>Komplett-Runde:</b> Alle Zeichen der Kategorie kommen dran. Die Runde endet erst, wenn jedes einmal richtig beantwortet ist – falsche kommen nach ein paar anderen Fragen noch einmal.</p>':`<h4>Anzahl Fragen</h4><div class="chips">${[10,20,30].map(n=>`<button class="chip ${prefs.n===n?'on':''}" data-pref="n" data-v="${n}">${n}</button>`).join('')}<button class="chip ${prefs.n===999?'on':''}" data-pref="n" data-v="999">Alle (${pool.length})</button></div>`}
   <div class="actions"><button class="red" data-act="startq" ${pool.length?'':'disabled'}>Los geht's</button></div>
   ${pool.length?'':'<p class="muted">Im Fehlertraining sind gerade keine Zeichen – du hast alles richtig oder noch nichts geübt.</p>'}
   </div></section>`;
@@ -503,9 +539,10 @@ function vUeben(p){
 function poolFor(p,o){let pool=SIGNS.filter(s=>o.cat==='alle'||s.k===o.cat);if(o.mode==='fehler')pool=pool.filter(s=>p.st[s.n]&&p.st[s.n].w&&box(p,s)<4);return pool}
 function startQuiz(p,o){
   const pool=poolFor(p,o);if(!pool.length)return;
-  const picked=weightPick(p,pool,Math.min(o.n,pool.length));
+  if(o.mode==='runde'){Q={list:shuffle(pool).map(s=>makeQ('mix',s,p)),i:0,res:[],player:p.id,mode:'runde',start:Date.now(),total:pool.length,lvl:level(p)};go('quiz');return}
+  const picked=o.mode==='fehler'?weightPick(p,pool,Math.min(o.n,pool.length)):levelPick(p,pool,Math.min(o.n,pool.length));
   const type=o.mode==='fehler'?'mix':o.mode;
-  Q={list:picked.map(s=>makeQ(type,s)),i:0,res:[],player:p.id,mode:o.mode,start:Date.now(),answered:false};
+  Q={list:picked.map(s=>makeQ(type,s,p)),i:0,res:[],player:p.id,mode:o.mode,start:Date.now(),lvl:level(p)};
   go('quiz');
 }
 function vQuiz(){
@@ -517,13 +554,13 @@ function vQuiz(){
   if(q.type==='find')body=`<div class="sopts">${q.opts.map((o,k)=>`<button class="sopt ${r?o.ok?'ok':r.pick===k?'bad':'':''}" data-ans="${k}" ${r?'disabled':''} aria-label="Option ${k+1}">${svg(o.sign)}</button>`).join('')}</div>`;
   else if(q.type==='mc')body=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt ${r?o.ok?'ok':r.pick===k?'bad':'':''}" data-ans="${k}" ${r?'disabled':''}><kbd>${k+1}</kbd>${o.label}</button>`).join('')}</div>`;
   else body=`<div class="yn"><button class="y" data-ans="1" ${r?'disabled':''}>Ja</button><button class="n" data-ans="0" ${r?'disabled':''}>Nein</button></div>`;
-  return `<div class="quiz ${r?'answered':''} ${r&&wrongSign(q,r)?'hascmp':''}">
-  <div class="qtop"><span>${Q.exam?'Prüfung':Q.duel?'Duell':'Üben'} · ${esc(pl?pl.name:'')}</span><span>Frage ${Q.i+1} / ${n}${Q.exam?` · ${Math.floor((Date.now()-Q.start)/60000)} min`:''}</span><button class="qx" data-act="${Q.exam?'quitex':'endq'}">Beenden</button></div>
-  <div class="prog"><i style="width:${Q.i/n*100}%"></i></div>
+  return `<div class="quiz ${r?'answered':''} ${r&&wrongSign(q,r)?'hascmp':''} ${r&&Q.ov?'ovw':''}">
+  <div class="qtop"><span>${Q.exam?'Prüfung':Q.duel?'Duell':Q.mode==='fehler'?'Fehlertraining':Q.mode==='runde'?'Komplett-Runde':'Level '+Math.min(2,Q.lvl||1)} · ${esc(pl?pl.name:'')}</span><span>${Q.mode==='runde'?`✓ ${Q.res.filter(x=>x&&x.ok).length} / ${Q.total}`:`Frage ${Q.i+1} / ${n}`}${Q.exam?` · ${Math.floor((Date.now()-Q.start)/60000)} min`:''}</span><button class="qx" data-act="${Q.exam?'quitex':'endq'}">Beenden</button></div>
+  <div class="prog"><i style="width:${Q.mode==='runde'?Q.res.filter(x=>x&&x.ok).length/Q.total*100:Q.i/n*100}%"></i></div>
   ${q.type!=='find'?`<div class="qsign">${svg(q.s)}</div>`:''}
   <div class="qprompt">${q.prompt}</div>
   ${body}
-  ${r&&!Q.exam?feedback(q,r):''}
+  ${r&&!Q.exam?(Q.ov?overview(q,r):feedback(q,r)):''}
   ${!r?'<p class="small muted hint" style="text-align:center;margin-top:14px">Tastatur: 1–4 oder J/N</p>':''}
   </div>`;
 }
@@ -541,10 +578,15 @@ function explainCmp(q,r){
     :`Die richtige Antwort ist <b>Nein</b>. Das gezeigte Zeichen ist <b>${s.t}</b> (${num(s)}) – nicht „${o.t}“. „${o.t}“ ist ${num(o)} und sieht anders aus:`;
   else if(q.type==='mc')txt=`Du hast „${o.t}“ gewählt – das ist ein anderes Zeichen (${num(o)}). Richtig ist <b>${s.t}</b>.`;
   else txt=`Du hast ${num(o)} „${o.t}“ gewählt. Gesucht war <b>${s.t}</b> (${num(s)}).`;
-  const first=t=>{const m=/(?<!\b(?:z|B|bzw|ca|Nr|inkl|ggf))[.!?](?=\s+[A-ZÄÖÜ„]|\s*$)/.exec(t);return m?t.slice(0,m.index+1):t};
-  const mean=x=>x.m.length<55?x.m+' '+first(x.e):x.m;
   const tile=(x,lab,cls)=>`<div class="ct ${cls}"><small>${lab}</small><div class="cts">${svg(x)}</div><b>${x.t}</b><span>${mean(x)}</span></div>`;
   return `<p>${txt}</p><div class="cmp2">${tile(s,q.type==='find'?'Richtig':'Dieses Zeichen','good')}${tile(o,q.type==='yn'?'Gefragtes Zeichen':'Deine Wahl','wrong')}</div>`;
+}
+const first=t=>{const m=/(?<!\b(?:z|B|bzw|ca|Nr|inkl|ggf))[.!?](?=\s+[A-ZÄÖÜ„]|\s*$)/.exec(t);return m?t.slice(0,m.index+1):t};
+const mean=x=>x.m.length<55?x.m+' '+first(x.e):x.m;
+function overview(q,r){
+  return `<div class="fb ov" id="fb"><div class="res">Die Auswahl im Überblick</div>
+  <div class="olist">${q.opts.map((o,k)=>`<div class="oi ${o.ok?'good':r.pick===k?'wrong':''}"><span class="ois">${svg(o.sign)}</span><span><b>${o.ok?'✓ ':r.pick===k?'✗ ':''}${o.sign.t}</b> <small>${num(o.sign)}</small><br>${mean(o.sign)}</span></div>`).join('')}</div>
+  <div class="actions"><button class="ghost back" data-act="hideov">Erklärung</button><button class="pri" data-act="next" id="nextb">${Q.i+1<Q.list.length?'Weiter':'Ergebnis anzeigen'} ↵</button></div></div>`;
 }
 function feedback(q,r){
   const s=q.s,cmp=explainCmp(q,r);let right='';
@@ -552,18 +594,19 @@ function feedback(q,r){
   return `<div class="fb ${r.ok?'ok':'bad'}" id="fb"><div class="res">${r.ok?'Richtig!':'Leider falsch.'}</div>${right?`<p class="${q.type!=='yn'?'rw':''}">${right}</p>`:''}${q.why?`<p>${q.why}</p>`:''}
   ${cmp||`<div class="fbs"><div>${svg(s)}</div><div><b>${num(s)} · ${s.t}</b><p>${s.m}</p></div></div>`}
   <details class="more"><summary>mehr</summary><h4>Erklärung zu „${s.t}“</h4><p>${s.e}</p><h4>Beispiel</h4><p>${s.b}</p></details>
-  <div class="actions"><button class="pri" data-act="next" id="nextb">${Q.i+1<Q.list.length?'Weiter':'Ergebnis anzeigen'} ↵</button></div></div>`;
+  <div class="actions">${q.opts?'<button class="ghost back" data-act="showov" aria-label="Zurück zur Auswahl">← Auswahl</button>':''}<button class="pri" data-act="next" id="nextb">${Q.i+1<Q.list.length?'Weiter':'Ergebnis anzeigen'} ↵</button></div></div>`;
 }
 function answer(v){
   if(!Q||Q.done||Q.res[Q.i])return;
   const q=Q.list[Q.i];let ok,pick=null;
   if(q.type==='yn'){ok=(v===1)===q.ans;pick=v}else{pick=v;if(!q.opts[v])return;ok=q.opts[v].ok}
   Q.res[Q.i]={ok,pick};
-  const pl=DB.profiles.find(x=>x.id===Q.player);if(pl)record(pl,q.s,ok);
+  const pl=DB.profiles.find(x=>x.id===Q.player);if(pl)record(pl,q.s,ok,ok?null:wrongSign(q,{ok,pick}));
+  if(Q.mode==='runde'&&!ok){const at=Math.min(Q.list.length,Q.i+4+Math.floor(Math.random()*3));Q.list.splice(at,0,makeQ('mix',q.s,pl));Q.requeued=(Q.requeued||0)+1}
   if(Q.exam){next();return}
   render();const fb=$('#fb');fb&&fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});const nb=$('#nextb');nb&&nb.focus({preventScroll:true});
 }
-function next(){if(!Q)return;if(Q.i+1<Q.list.length){Q.i++;render();window.scrollTo(0,0)}else finish()}
+function next(){if(!Q)return;Q.ov=false;if(Q.i+1<Q.list.length){Q.i++;render();window.scrollTo(0,0)}else finish()}
 function finish(){
   const pl=DB.profiles.find(x=>x.id===Q.player);const n=Q.res.filter(Boolean).length,ok=Q.res.filter(r=>r&&r.ok).length;
   const ses={t:Date.now(),m:Q.exam?'pruefung':Q.duel?'duell':Q.mode,n,ok,dur:Math.round((Date.now()-Q.start)/1000)};
@@ -572,7 +615,9 @@ function finish(){
     if(d.phase===0){if(pl&&n){pl.sessions.push(ses);pl.sessions=pl.sessions.slice(-200)}save();d.phase=1;Q.handover=true;Q.player=d.b;Q.i=0;Q.res=[];Q.list=d.set.map(q=>({...q}));render();return}
     const ra=d.r[d.a],rb=d.r[d.b];const win=ra.ok>rb.ok||(ra.ok===rb.ok&&ra.dur<rb.dur)?d.a:rb.ok>ra.ok||(ra.ok===rb.ok&&rb.dur<ra.dur)?d.b:null;d.win=win;
     ses.win=win===Q.player;const pa=DB.profiles.find(x=>x.id===d.a);if(pa){const last=pa.sessions[pa.sessions.length-1];if(last&&last.m==='duell')last.win=win===d.a}}
-  if(pl&&n){pl.sessions.push(ses);pl.sessions=pl.sessions.slice(-200);save()}
+  if(pl&&!Q.exam&&!Q.duel)pl.lastOk=Q.list.filter((q,i)=>Q.res[i]&&Q.res[i].ok).map(q=>q.s.n);
+  if(pl){const L=level(pl);if(L>=2&&!pl.l1){pl.l1=Date.now();Q.up=1}if(L>=3&&!pl.l2){pl.l2=Date.now();Q.up=2}}
+  if(pl&&n){pl.sessions.push(ses);pl.sessions=pl.sessions.slice(-200)}save();
   Q.done=true;render();window.scrollTo(0,0);
 }
 function wrongList(){const w=Q.list.map((q,i)=>[q,Q.res[i]]).filter(([q,r])=>!(r&&r.ok));
@@ -580,7 +625,9 @@ function wrongList(){const w=Q.list.map((q,i)=>[q,Q.res[i]]).filter(([q,r])=>!(r
   return `<div class="grid">${w.map(([q,rr])=>`<div class="card"><div class="fbs"><div>${svg(q.s)}</div><div><b>${num(q.s)} · ${q.s.t}</b><p class="small">Frage: ${q.prompt}${q.type==='yn'?` – richtig: <b>${q.ans?'Ja':'Nein'}</b>`:''}</p><p>${q.s.m}</p>${q.why?`<p class="small">${q.why}</p>`:''}${explainCmp(q,rr||{ok:false,pick:-1})}<details class="more"><summary>mehr</summary><p class="small">${q.s.e}</p><p class="small"><b>Beispiel:</b> ${q.s.b}</p></details></div></div></div>`).join('')}</div>`}
 function quizResult(){
   const n=Q.list.length,ok=Q.res.filter(r=>r&&r.ok).length,pc=Math.round(ok/n*100);
-  return `<div class="band"><div class="wrap"><h1>${pc===100?'Perfekt!':pc>=80?'Sehr gut!':pc>=50?'Gut gemacht – weiter üben!':'Dranbleiben!'}</h1><div class="kpis"><div class="kpi"><b>${ok} / ${n}</b><span>richtig</span></div><div class="kpi"><b>${pc} %</b><span>Quote</span></div><div class="kpi"><b>${mastery(me())} %</b><span>Lernstand gesamt</span></div></div>
+  const me_=DB.profiles.find(x=>x.id===Q.player)||me();
+  const up=Q.up===1?`<div class="lvup">🏁 <b>Level 1 geschafft!</b> Du hast jedes Zeichen mindestens einmal richtig beantwortet. Ab jetzt trainiert <b>Level 2</b> mit Wiederholungen – deine Fehler aus Level 1 kommen häufiger dran.</div>`:Q.up===2?`<div class="lvup">🏆 <b>Level 2 geschafft!</b> Alle Zeichen sind gefestigt. Wiederhole regelmäßig, damit es so bleibt.</div>`:'';
+  return `<div class="band"><div class="wrap">${up}${lvlRow(me_)}<h1>${Q.mode==='runde'&&Q.res.filter(x=>x&&x.ok).length>=Q.total?`Runde geschafft! Alle ${Q.total} Zeichen richtig – mit ${n} Fragen.`:pc===100?'Perfekt!':pc>=80?'Sehr gut!':pc>=50?'Gut gemacht – weiter üben!':'Dranbleiben!'}</h1><div class="kpis"><div class="kpi"><b>${ok} / ${n}</b><span>richtig</span></div><div class="kpi"><b>${pc} %</b><span>Quote</span></div><div class="kpi"><b>${mastery(me())} %</b><span>Lernstand gesamt</span></div></div>
   <div class="actions"><button class="red" data-act="again">Nochmal</button><button class="pri" style="background:#fff;color:var(--blue)" data-act="fehler">Fehler üben</button><button class="pri" style="background:rgba(255,255,255,.15)" data-go="auswertung">Zur Auswertung</button></div></div></div>
   <section><div class="wrap"><h2>Deine Fehler zum Nachlesen</h2>${wrongList()}</div></section>`;
 }
@@ -730,8 +777,11 @@ document.addEventListener('click',e=>{
    quick:()=>startQuiz(p,{mode:'mix',cat:'alle',n:20}),
    fehler:()=>{prefs={mode:'fehler',cat:'alle',n:20};if(poolFor(p,prefs).length)startQuiz(p,prefs);else go('ueben')},
    startq:()=>startQuiz(p,prefs),
+   runde:()=>{prefs={mode:'runde',cat:'alle',n:20};startQuiz(p,prefs)},
    again:()=>startQuiz(p,{...prefs,mode:Q&&Q.mode&&Q.mode!=='pruefung'?Q.mode:'mix'}),
    next,
+   showov:()=>{Q.ov=true;render()},
+   hideov:()=>{Q.ov=false;render()},
    endq:()=>{if(Q&&Q.res.some(Boolean)){Q.list=Q.list.slice(0,Q.res.length);finish()}else{Q=null;go('ueben')}},
    exam:()=>startExam(p),
    quitex:()=>go('pruefung'),
