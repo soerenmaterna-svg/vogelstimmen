@@ -70,13 +70,14 @@ section{padding:28px 0}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .quiz{max-width:760px;margin:0 auto;padding:22px 18px}
-.qtop{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:15px;margin-bottom:8px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);font-size:15px;margin-bottom:8px}
+.qtop span:first-child{flex:1}.qx{min-height:36px;padding:4px 12px;font-size:14px;background:transparent;border:1.5px solid var(--line);color:var(--mut)}
 .qsign{width:min(240px,60vw);margin:14px auto}
 .qprompt{font:600 22px/1.3 Barlow,sans-serif;text-align:center;margin:10px 0 18px}
 .opts{display:grid;gap:10px}
 .opt{text-align:left;background:var(--bg);border:2px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;width:100%}
 .opt kbd{font:600 13px Barlow;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut)}
-.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.ok,.opt.bad,.sopt.ok,.sopt.bad{opacity:1}.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
 .sopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sopt{background:var(--bg);border:2px solid var(--line);padding:14px;display:grid;place-items:center}
 .sopt svg{width:min(130px,100%)}
@@ -126,6 +127,33 @@ textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;border
 .hist i{flex:1;max-width:34px;background:var(--blue);border-radius:4px 4px 0 0;min-height:3px;position:relative}
 .hist i.ex{background:var(--red)}
 @media(max-width:760px){nav{order:3;flex-basis:100%;padding-bottom:6px}header .wrap{gap:8px;padding-top:6px}}
+
+@media(max-width:600px){
+body.inquiz nav,body.inquiz .who button,.fb .rw{display:none}body.inquiz header .wrap{flex-wrap:nowrap}
+body.inquiz header .wrap{min-height:50px;padding-top:0}
+body.inquiz .brand{font-size:18px}body.inquiz .brand svg{width:26px;height:26px}
+body.inquiz main{padding-bottom:0}
+.quiz{padding:8px 14px 12px}
+.qtop{font-size:13px;margin-bottom:4px}
+.qsign{width:auto;height:min(27dvh,210px);margin:6px auto;display:flex;justify-content:center}
+.qsign svg{height:100%;width:auto}
+.quiz.answered .qsign{height:min(13dvh,100px);margin:2px auto}
+.qprompt{font-size:18px;margin:4px 0 10px}
+.opts{gap:6px}.opt{padding:6px 12px;min-height:46px;font-size:15px;line-height:1.25}
+.opt kbd,.hint{display:none}
+.quiz.answered .opt:not(.ok):not(.bad),.quiz.answered .sopt:not(.ok):not(.bad),.quiz.answered .yn{display:none}
+.quiz.answered .qprompt{font-size:16px;margin:2px 0 6px}
+.yn button{min-height:60px}
+.sopts{gap:8px}.sopt{padding:6px}.sopt svg{width:auto;height:min(18dvh,130px)}
+.quiz.answered .sopt svg{height:min(11dvh,80px)}
+.fb{margin-top:8px;padding:10px 14px;border-left-width:5px}
+.fb .res{font-size:20px}
+.fb p{margin:.15em 0 .35em;font-size:15px;line-height:1.4}
+.fb .fbs{grid-template-columns:minmax(0,1fr);margin:4px 0}
+.fb .fbs>div:first-child{display:none}
+.fb .more summary{min-height:36px}
+.fb .actions{margin-top:6px}.fb .actions button{width:100%}
+}
 @media (prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .4s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.who .nm{display:none}}
 </style>
@@ -377,6 +405,7 @@ function header(){
   $('#who').innerHTML=p?`<span class="av" style="background:${p.color}">${esc(p.name[0]||'?').toUpperCase()}</span><span class="nm">${esc(p.name)}</span><button data-act="logout">Abmelden</button>`:'';
 }
 function render(){
+  document.body.classList.toggle('inquiz',view==='quiz'&&!!Q&&!Q.done&&!Q.handover);
   const p=me();
   if(!p&&view!=='personen')view='personen';
   if(p&&view==='personen')view='start';
@@ -461,21 +490,20 @@ function vQuiz(){
   if(q.type==='find')body=`<div class="sopts">${q.opts.map((o,k)=>`<button class="sopt ${r?o.ok?'ok':r.pick===k?'bad':'':''}" data-ans="${k}" ${r?'disabled':''} aria-label="Option ${k+1}">${svg(o.sign)}</button>`).join('')}</div>`;
   else if(q.type==='mc')body=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt ${r?o.ok?'ok':r.pick===k?'bad':'':''}" data-ans="${k}" ${r?'disabled':''}><kbd>${k+1}</kbd>${o.label}</button>`).join('')}</div>`;
   else body=`<div class="yn"><button class="y" data-ans="1" ${r?'disabled':''}>Ja</button><button class="n" data-ans="0" ${r?'disabled':''}>Nein</button></div>`;
-  return `<div class="quiz">
-  <div class="qtop"><span>${Q.exam?'Prüfung':Q.duel?'Duell':'Üben'} · ${esc(pl?pl.name:'')}</span><span>Frage ${Q.i+1} / ${n}${Q.exam?` · ${Math.floor((Date.now()-Q.start)/60000)} min`:''}</span></div>
+  return `<div class="quiz ${r?'answered':''}">
+  <div class="qtop"><span>${Q.exam?'Prüfung':Q.duel?'Duell':'Üben'} · ${esc(pl?pl.name:'')}</span><span>Frage ${Q.i+1} / ${n}${Q.exam?` · ${Math.floor((Date.now()-Q.start)/60000)} min`:''}</span><button class="qx" data-act="${Q.exam?'quitex':'endq'}">Beenden</button></div>
   <div class="prog"><i style="width:${Q.i/n*100}%"></i></div>
   ${q.type!=='find'?`<div class="qsign">${svg(q.s)}</div>`:''}
   <div class="qprompt">${q.prompt}</div>
   ${body}
   ${r&&!Q.exam?feedback(q,r):''}
-  ${!r?'<p class="small muted" style="text-align:center;margin-top:14px">Tastatur: 1–4 oder J/N</p>':''}
-  ${!r&&!Q.exam?`<div class="actions" style="justify-content:center"><button class="ghost" data-act="endq">Beenden</button></div>`:''}
+  ${!r?'<p class="small muted hint" style="text-align:center;margin-top:14px">Tastatur: 1–4 oder J/N</p>':''}
   </div>`;
 }
 function feedback(q,r){
   const s=q.s;let right='';
   if(!r.ok){if(q.type==='mc')right=`Richtig wäre: <b>${s.t}</b>`;else if(q.type==='find')right=`Richtig ist das grün markierte Zeichen.`;else right=`Richtig wäre: <b>${q.ans?'Ja':'Nein'}</b>`}
-  return `<div class="fb ${r.ok?'ok':'bad'}" id="fb"><div class="res">${r.ok?'Richtig!':'Leider falsch.'}</div>${right?`<p>${right}</p>`:''}${q.why?`<p>${q.why}</p>`:''}
+  return `<div class="fb ${r.ok?'ok':'bad'}" id="fb"><div class="res">${r.ok?'Richtig!':'Leider falsch.'}</div>${right?`<p class="${q.type!=='yn'?'rw':''}">${right}</p>`:''}${q.why?`<p>${q.why}</p>`:''}
   <div class="fbs"><div>${svg(s)}</div><div><b>${num(s)} · ${s.t}</b><p>${s.m}</p></div></div>
   <details class="more"><summary>mehr</summary><h4>Erklärung</h4><p>${s.e}</p><h4>Beispiel</h4><p>${s.b}</p></details>
   <div class="actions"><button class="pri" data-act="next" id="nextb">${Q.i+1<Q.list.length?'Weiter':'Ergebnis anzeigen'} ↵</button></div></div>`;
@@ -660,6 +688,7 @@ document.addEventListener('click',e=>{
    next,
    endq:()=>{if(Q&&Q.res.some(Boolean)){Q.list=Q.list.slice(0,Q.res.length);finish()}else{Q=null;go('ueben')}},
    exam:()=>startExam(p),
+   quitex:()=>go('pruefung'),
    detail:()=>detail(a.dataset.n),
    duel:()=>{const o=DB.profiles.find(y=>y.id===a.dataset.id);if(!o)return;if(!o.pin){startDuel(p,o);return}
      modal(`<button class="x" data-act="close" aria-label="Schließen">✕</button><h3>${esc(o.name)}: PIN eingeben</h3><form id="pinf" data-id="${o.id}" data-for="duel"><input id="pinin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p id="pinerr" class="small" style="color:var(--bad)"></p><div class="actions"><button class="pri" type="submit">Duell starten</button></div></form>`)},
