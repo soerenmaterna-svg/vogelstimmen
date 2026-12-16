@@ -1,0 +1,14 @@
+AddDefaultCharset UTF-8
+AddType application/manifest+json .webmanifest
+AddType font/woff2 .woff2
+# Immer HTTPS verwenden (nötig für App-Installation und Offline-Modus)
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "(index\.html|sw\.js|app\d*\.js)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

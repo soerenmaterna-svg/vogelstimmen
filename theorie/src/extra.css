@@ -1,0 +1,36 @@
+/* Ergänzungen Theorie-Trainer */
+.tball{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;color:#fff;font-size:26px;flex:1;max-width:76px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.tball.sm{width:54px;height:54px;flex:none;font-size:24px}
+a.card{color:inherit;text-decoration:none}
+.tdz>span:last-child{display:flex;flex-direction:column;gap:2px}
+.chip{font-size:15px}
+.lb .card{margin:12px 0}.lbc h3{font-size:21px}.lbc ul,.plain{padding-left:1.2em;margin:.3em 0}.lbc li,.plain li{margin:.3em 0}.plain{list-style:none;padding:0}
+.lbc table{font-size:15px;margin:.4em 0}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:6px 0 2px}
+.qsign{width:min(220px,55vw)}.qsign.wide{width:min(300px,75vw)}
+.hint{text-align:center;color:var(--mut);font-size:14px;margin:-10px 0 10px}
+.opt.mc{align-items:flex-start;text-align:left}
+.opt .box{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--mut);border-radius:6px;font-weight:700;margin-top:1px}
+.opt.sel{border-color:var(--blue);background:light-dark(#e9f6ee,#0f2a1c)}.opt.sel .box{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.ok .box{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad .box{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.miss{border-style:dashed}.opt.miss::after{content:"fehlte";margin-left:auto;font-size:12px;color:var(--ok);font-weight:700;align-self:center}
+.numq{display:flex;gap:10px;align-items:center;max-width:320px;margin:0 auto}.numq input{font-size:22px;text-align:center}.numq span{font-weight:700;white-space:nowrap}
+.okt,.badt{text-align:center;margin:8px 0}.badt{color:var(--bad)}.okt{color:var(--ok)}
+.qnav{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:6px 0}
+.qnav button{min-height:26px;padding:0;font-size:11px;border-radius:5px;background:var(--bg2);border:1.5px solid transparent;font-weight:600}
+.qnav .done{background:light-dark(#cfe9d8,#1d4a31)}.qnav .cur{border-color:var(--ink)}
+.qact{justify-content:flex-end}
+.band.fail{background:#9b1c2a}
+.hist i{background:#5cb97f}.hist i.pass{background:#0a5c2e}.hist i.ex{background:var(--red)}
+.rv{margin:10px 0}.rvimg{width:120px;margin:4px 0 6px}.rvimg .kr{width:160px}
+.prog i{background:var(--blue)}
+@media(max-width:600px),(max-height:640px){
+ .qmeta{font-size:12px;margin:2px 0}.hint{font-size:12px;margin:-4px 0 4px}
+ .opt.mc{padding:6px 10px;min-height:40px}.opt .box{width:20px;height:20px}
+ body.inquiz .qsign.wide{max-height:240px}
+ .quiz.answered .opt.mc:not(.ok):not(.bad){display:flex}
+ body.inquiz .quiz.answered .qsign{max-height:110px}
+ .qnav{grid-template-columns:repeat(10,minmax(0,1fr))}.qnav button{min-height:22px}
+ .qact button{flex:1}.tball{font-size:20px}
+}
+.band button.pri{background:#fff;color:var(--blue)}.band button:not(.pri){background:rgba(255,255,255,.16);color:#fff}
