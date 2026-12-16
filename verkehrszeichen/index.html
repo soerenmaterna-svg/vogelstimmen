@@ -427,7 +427,7 @@ function makeQ(type,s){
 /* ---------- UI-Grundlagen ---------- */
 const $=s=>document.querySelector(s);
 const app=$('#app');
-let view='start',Q=null,prefs={mode:'mix',cat:'alle',n:10},katQ='',katC='alle',cmpA=null,cmpB=null;
+let view='start',Q=null,prefs={mode:'mix',cat:'alle',n:20},katQ='',katC='alle',cmpA=null,cmpB=null;
 const NAV=[['start','Start'],['ueben','Üben'],['pruefung','Prüfung'],['duell','Duell'],['zeichen','Alle Zeichen'],['auswertung','Auswertung'],['vergleich','Vergleich'],['profil','Profil']];
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function modal(html){$('#modal').innerHTML=`<div class="mask"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;const m=$('#modal .mask');m.addEventListener('click',e=>{if(e.target===m)closeModal()});const f=m.querySelector('input,button.pri');f&&f.focus()}
@@ -611,20 +611,20 @@ function examResult(){
 function vDuell(p){
   const others=DB.profiles.filter(x=>x.id!==p.id);
   const ds=p.sessions.filter(s=>s.m==='duell');
-  return `<section><div class="wrap"><h2>Duell am selben Gerät</h2><p>Beide beantworten dieselben 10 Fragen nacheinander. Es gewinnt, wer mehr richtig hat – bei Gleichstand entscheidet die Zeit. Beide Ergebnisse fließen in den eigenen Lernstand ein.</p>
+  return `<section><div class="wrap"><h2>Duell am selben Gerät</h2><p>Beide beantworten dieselben 20 Fragen nacheinander. Es gewinnt, wer mehr richtig hat – bei Gleichstand entscheidet die Zeit. Beide Ergebnisse fließen in den eigenen Lernstand ein.</p>
   ${others.length?`<h4>Gegner wählen</h4><div class="plist">${others.map(o=>`<button class="pbtn" data-act="duel" data-id="${o.id}"><span class="av" style="background:${o.color}">${esc(o.name[0]||'?').toUpperCase()}</span><span><b>${esc(o.name)}</b><small>Lernstand ${mastery(o)} %</small></span></button>`).join('')}</div>`:'<p class="muted">Für ein Duell braucht es mindestens zwei Personen. Lege unter „Abmelden → Neue Person“ eine weitere Person an.</p>'}
   ${ds.length?`<p style="margin-top:20px">Deine Duelle: <b>${ds.filter(s=>s.win).length}</b> gewonnen von ${ds.length}</p>`:''}
   </div></section>`;
 }
 function startDuel(p,o){
-  const set=weightPick(null,SIGNS,10).map(s=>makeQ('mix',s));
+  const set=weightPick(null,SIGNS,20).map(s=>makeQ('mix',s));
   Q={list:set.map(q=>({...q})),i:0,res:[],player:p.id,mode:'duell',start:Date.now(),duel:{a:p.id,b:o.id,set,phase:0,r:{}}};go('quiz');
 }
 function handover(){const b=DB.profiles.find(x=>x.id===Q.duel.b),a=DB.profiles.find(x=>x.id===Q.duel.a);
-  return `<div class="band"><div class="wrap" style="text-align:center"><h1>Wechsel!</h1><p style="margin:0 auto">${esc(a.name)} hat ${Q.duel.r[a.id].ok} von 10 richtig. Gib das Gerät jetzt an <b>${esc(b.name)}</b>.</p><div class="actions" style="justify-content:center"><button class="red" data-act="duelgo">${esc(b.name)}: Los geht's</button></div></div></div>`}
+  return `<div class="band"><div class="wrap" style="text-align:center"><h1>Wechsel!</h1><p style="margin:0 auto">${esc(a.name)} hat ${Q.duel.r[a.id].ok} von 20 richtig. Gib das Gerät jetzt an <b>${esc(b.name)}</b>.</p><div class="actions" style="justify-content:center"><button class="red" data-act="duelgo">${esc(b.name)}: Los geht's</button></div></div></div>`}
 function duelResult(){const d=Q.duel,a=DB.profiles.find(x=>x.id===d.a),b=DB.profiles.find(x=>x.id===d.b),ra=d.r[d.a],rb=d.r[d.b];
   const w=d.win?DB.profiles.find(x=>x.id===d.win):null;
-  const row=(p,r)=>`<div class="card"><span class="av" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span> <b>${esc(p.name)}</b><div class="kpi" style="margin-top:10px"><b>${r.ok} / 10</b><span>richtig in ${r.dur} s</span></div></div>`;
+  const row=(p,r)=>`<div class="card"><span class="av" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span> <b>${esc(p.name)}</b><div class="kpi" style="margin-top:10px"><b>${r.ok} / 20</b><span>richtig in ${r.dur} s</span></div></div>`;
   return `<div class="band"><div class="wrap"><h1>${w?esc(w.name)+' gewinnt!':'Unentschieden!'}</h1><div class="grid g2">${row(a,ra)}${row(b,rb)}</div>
   <div class="actions"><button class="red" data-act="duel" data-id="${d.b}">Revanche</button><button class="pri" style="background:#fff;color:var(--blue)" data-go="vergleich">Zum Vergleich</button></div></div></div>`}
 function vZeichen(p){
@@ -727,7 +727,7 @@ document.addEventListener('click',e=>{
    login:()=>{const x=DB.profiles.find(y=>y.id===a.dataset.id);if(!x)return;if(!x.pin){setCur(x.id);go('start');return}
      modal(`<button class="x" data-act="close" aria-label="Schließen">✕</button><h3>PIN für ${esc(x.name)}</h3><form id="pinf" data-id="${x.id}" data-for="login"><input id="pinin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p id="pinerr" class="small" style="color:var(--bad)"></p><div class="actions"><button class="pri" type="submit">Anmelden</button></div></form>`)},
    logout:()=>{Q=null;setCur(null);view='personen';render()},
-   quick:()=>startQuiz(p,{mode:'mix',cat:'alle',n:10}),
+   quick:()=>startQuiz(p,{mode:'mix',cat:'alle',n:20}),
    fehler:()=>{prefs={mode:'fehler',cat:'alle',n:20};if(poolFor(p,prefs).length)startQuiz(p,prefs);else go('ueben')},
    startq:()=>startQuiz(p,prefs),
    again:()=>startQuiz(p,{...prefs,mode:Q&&Q.mode&&Q.mode!=='pruefung'?Q.mode:'mix'}),
